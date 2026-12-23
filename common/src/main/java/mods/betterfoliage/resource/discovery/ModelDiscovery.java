@@ -8,6 +8,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.resources.model.UnbakedModel;
+import mods.betterfoliage.mixin.ModelBakeryAccessor;
 import net.minecraft.client.renderer.block.model.MultiVariant;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
@@ -32,22 +35,24 @@ public final class ModelDiscovery {
         if (parentLocation == null) {
             return false;
         }
-        BlockModel parent = bakery.getModel(parentLocation) instanceof BlockModel
-                ? (BlockModel) bakery.getModel(parentLocation)
-                : null;
+        UnbakedModel parentModel = getModel(bakery, parentLocation);
+        BlockModel parent = parentModel instanceof BlockModel ? (BlockModel) parentModel : null;
         if (parent == null) {
             return false;
         }
         return modelDerivesFrom(bakery, parent, parentLocation, target);
     }
 
+    public static UnbakedModel getModel(ModelBakery bakery, ResourceLocation location) {
+        return ((ModelBakeryAccessor) bakery).betterfoliage$getModel(location);
+    }
+
     public static List<ResourceLocation> getAncestry(ModelBakery bakery, ResourceLocation location) {
-        if (!(bakery.getModel(location) instanceof BlockModel)) {
+        if (!(getModel(bakery, location) instanceof BlockModel model)) {
             List<ResourceLocation> result = new ArrayList<>();
             result.add(location);
             return result;
         }
-        BlockModel model = (BlockModel) bakery.getModel(location);
         List<ResourceLocation> parentAncestry;
         ResourceLocation parentLocation = ((BlockModelAccessor) model).betterfoliage$getParentLocation();
         if (parentLocation != null) {
@@ -66,17 +71,28 @@ public final class ModelDiscovery {
         public void onModelsLoaded(
                 ModelBakery bakery,
                 java.util.Set<ResourceLocation> sprites,
-                Map<ResourceLocation, BakingLifecycle.ModelBakingKey> replacements
+                Map<ModelResourceLocation, BakingLifecycle.ModelBakingKey> replacements
         ) {
+            Map<ModelResourceLocation, UnbakedModel> topLevelModels = ((ModelBakeryAccessor) bakery).betterfoliage$getTopLevelModels();
             for (Block block : BuiltInRegistries.BLOCK) {
                 for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                    ResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+                    ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
+                    UnbakedModel model = topLevelModels.get(location);
+                    if (model == null) {
+                        continue;
+                    }
+                    // Top-level models are not addressable by a ResourceLocation, use the id of the state definition
+                    Map<ResourceLocation, BakingLifecycle.ModelBakingKey> topLevelReplacement = new HashMap<>(1);
                     BakingLifecycle.ModelDiscoveryContext ctx = new BakingLifecycle.ModelDiscoveryContext(
-                            bakery, state, location, sprites, replacements, detailLogger);
+                            bakery, state, location.id(), model, sprites, topLevelReplacement, detailLogger);
                     try {
                         processModel(ctx);
                     } catch (Exception e) {
                         logger.log(Level.WARN, "Discovery error in " + location, e);
+                    }
+                    BakingLifecycle.ModelBakingKey replacement = topLevelReplacement.get(location.id());
+                    if (replacement != null) {
+                        replacements.put(location, replacement);
                     }
                 }
             }

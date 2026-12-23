@@ -53,11 +53,11 @@ public final class Misc {
     }
 
     public static ResourceLocation stripStart(ResourceLocation location, String str) {
-        return new ResourceLocation(location.getNamespace(), stripStart(location.getPath(), str));
+        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), stripStart(location.getPath(), str));
     }
 
     public static ResourceLocation stripEnd(ResourceLocation location, String str) {
-        return new ResourceLocation(location.getNamespace(), stripEnd(location.getPath(), str));
+        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), stripEnd(location.getPath(), str));
     }
 
     public static String quoted(String self) {

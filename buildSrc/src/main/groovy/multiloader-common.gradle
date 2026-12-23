@@ -42,6 +42,33 @@ repositories {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com'
     }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'CaffeineMC'
+                url = 'https://maven.caffeinemc.net/releases'
+            }
+        }
+        filter { includeGroup('net.caffeinemc') }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Sinytra'
+                url = 'https://maven.su5ed.dev/releases'
+            }
+        }
+        filter { includeGroup('org.sinytra.forgified-fabric-api') }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
+            }
+        }
+        filter { includeGroup('maven.modrinth') }
+    }
 }
 
 // Declare capabilities on the outgoing configurations.
@@ -95,8 +122,9 @@ processResources {
             'mod_id'                       : mod_id,
             'license'                      : license,
             'description'                  : project.description,
-            "forge_version": forge_version,
-            "forge_loader_version_range": forge_loader_version_range,
+            'neoforge_version'             : neoforge_version,
+            'neoforge_min_version'         : neoforge_min_version,
+            'neoforge_loader_version_range': neoforge_loader_version_range,
             'credits'                      : credits,
             'java_version'                 : java_version
     ]
@@ -105,7 +133,7 @@ processResources {
         key, value -> [(key): value instanceof String ? value.replace("\n", "\\\\n") : value]
     }
 
-    filesMatching(['META-INF/mods.toml']) {
+    filesMatching(['META-INF/neoforge.mods.toml']) {
         expand expandProps
     }
 

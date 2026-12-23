@@ -105,7 +105,7 @@ public final class Netherrack {
 
         private static final SpriteSetDelegate netherrackTuftSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_netherrack_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_netherrack_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<HalfBakedQuad>[]> netherrackTuftModels =

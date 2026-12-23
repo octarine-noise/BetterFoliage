@@ -1,6 +1,7 @@
 package mods.betterfoliage.resource;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mods.betterfoliage.BetterFoliage;
 import mods.betterfoliage.BetterFoliageMod;
@@ -25,7 +26,7 @@ import java.util.Set;
  */
 public final class BetterFoliageSpriteSource implements SpriteSource {
 
-    public static final Codec<BetterFoliageSpriteSource> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<BetterFoliageSpriteSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.STRING.fieldOf("atlas").forGetter(source -> source.atlas.name().toLowerCase())
     ).apply(instance, name -> new BetterFoliageSpriteSource(Sprites.Atlas.valueOf(name.toUpperCase()))));
 
@@ -41,7 +42,8 @@ public final class BetterFoliageSpriteSource implements SpriteSource {
 
     public static synchronized void register() {
         if (type == null) {
-            type = SpriteSourcesAccessor.invokeRegister(BetterFoliageMod.MOD_ID + ":sprites", CODEC);
+            type = new SpriteSourceType(CODEC);
+            SpriteSourcesAccessor.getTypes().put(ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "sprites"), type);
         }
     }
 

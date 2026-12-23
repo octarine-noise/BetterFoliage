@@ -49,6 +49,7 @@ public class RenderCtxVanilla extends RenderCtxBase {
                 lightingData.tint[0],
                 lightingData.tint[1],
                 lightingData.tint[2],
+                1.0f,
                 lightingData.packedLight,
                 combinedOverlay,
                 true);

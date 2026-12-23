@@ -162,7 +162,7 @@ public final class Mycelium {
 
         private static final SpriteSetDelegate myceliumTuftSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_mycel_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_mycel_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<TuftMeshes.TuftShapeKey[]> myceliumTuftShapes =

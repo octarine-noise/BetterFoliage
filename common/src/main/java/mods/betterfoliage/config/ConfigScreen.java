@@ -55,7 +55,7 @@ public class ConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        list = new EntryList(minecraft, width, height, 30, height - 32);
+        list = new EntryList(minecraft, width, 30, height - 32);
         addWidget(list);
 
         int buttonWidth = Math.min(200, (width - 50 - 12) / 3);
@@ -101,6 +101,11 @@ public class ConfigScreen extends Screen {
         if (pendingTooltip != null) {
             graphics.renderTooltip(font, pendingTooltip, mouseX, mouseY);
         }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+        // Drawn in render(), around the list
     }
 
     @Override
@@ -188,10 +193,8 @@ public class ConfigScreen extends Screen {
 
     private class EntryList extends ContainerObjectSelectionList<Row> {
 
-        EntryList(Minecraft minecraft, int width, int height, int top, int bottom) {
-            super(minecraft, width, height, top, bottom, ROW_HEIGHT);
-            setRenderBackground(false);
-            setRenderTopAndBottom(false);
+        EntryList(Minecraft minecraft, int width, int top, int bottom) {
+            super(minecraft, width, bottom - top, top, ROW_HEIGHT);
             refresh();
         }
 
@@ -206,11 +209,11 @@ public class ConfigScreen extends Screen {
         }
 
         int listTop() {
-            return y0;
+            return getY();
         }
 
         int listBottom() {
-            return y1;
+            return getBottom();
         }
 
         @Override
@@ -220,12 +223,16 @@ public class ConfigScreen extends Screen {
 
         @Override
         protected int getScrollbarPosition() {
-            return x0 + width - 36;
+            return getX() + width - 36;
         }
 
         @Override
-        protected void renderBackground(GuiGraphics graphics) {
-            renderTiled(graphics, background, x0, y0, x1, y1, 32, (float) getScrollAmount());
+        protected void renderListBackground(GuiGraphics graphics) {
+            renderTiled(graphics, background, getX(), getY(), getRight(), getBottom(), 32, (float) getScrollAmount());
+        }
+
+        @Override
+        protected void renderListSeparators(GuiGraphics graphics) {
         }
 
         @Override
@@ -534,11 +541,6 @@ public class ConfigScreen extends Screen {
             if (!getError().isPresent()) {
                 parsedValue().ifPresent(saveConsumer);
             }
-        }
-
-        @Override
-        public void tick() {
-            textField.tick();
         }
 
         @Override

@@ -6,9 +6,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderData;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ChunkBufferBuilderPack;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.util.RandomSource;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -90,13 +91,13 @@ public final class Layers {
      * Renders the block into the extra layers it needs when it is rebuilt by the vanilla chunk builder, which
      * only renders every block in a single layer.
      *
-     * @param startedLayers the layers the chunk builder has already started a buffer for
+     * @param startedLayers the buffers the chunk builder has already started, by layer
      */
     public static void renderExtraLayers(
             BlockAndTintGetter region,
             BlockPos pos,
-            Set<RenderType> startedLayers,
-            ChunkBufferBuilderPack buffers
+            Map<RenderType, BufferBuilder> startedLayers,
+            SectionBufferBuilderPack buffers
     ) {
         BlockState state = region.getBlockState(pos);
         List<RenderType> extraLayers = getExtraLayers(state);
@@ -105,10 +106,8 @@ public final class Layers {
         BlockRenderDispatcher dispatcher = Minecraft.getInstance().getBlockRenderer();
         RandomSource random = extraLayerRandom.get();
         for (RenderType layer : extraLayers) {
-            BufferBuilder buffer = buffers.builder(layer);
-            if (startedLayers.add(layer)) {
-                buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-            }
+            BufferBuilder buffer = startedLayers.computeIfAbsent(layer, key ->
+                    new BufferBuilder(buffers.buffer(key), VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK));
             PoseStack poseStack = new PoseStack();
             poseStack.translate(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
             random.setSeed(state.getSeed(pos));

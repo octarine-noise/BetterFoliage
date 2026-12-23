@@ -99,12 +99,12 @@ public final class Lilypad {
 
         private static final SpriteSetDelegate lilypadRootSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_lilypad_roots_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_lilypad_roots_" + idx)
         );
 
         private static final SpriteSetDelegate lilypadFlowerSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_lilypad_flower_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_lilypad_flower_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<HalfBakedQuad>[]> lilypadRootModels =

@@ -118,7 +118,7 @@ public final class Rules {
                 target = Match.mapNotNull(
                         Match.mapValue(
                                 Match.asEither((ParseTree.Node.Value.ClassOf) value),
-                                ResourceLocation::new
+                                ResourceLocation::parse
                         ),
                         loc -> {
                             // The registry returns air for unknown names, which would match every block of class AirBlock
@@ -332,7 +332,7 @@ public final class Rules {
         ) {
             return Match.MComparison.of(matchMethod, (models, partial) -> {
                 for (BlockModel model : models) {
-                    if (func.apply(new ResourceLocation(model.name), partial)) {
+                    if (func.apply(ResourceLocation.parse(model.name), partial)) {
                         return true;
                     }
                 }
@@ -352,7 +352,7 @@ public final class Rules {
 
         public static Collections.Pair<String, String> splitLocation(String str) {
             if (str.contains(":")) {
-                ResourceLocation loc = new ResourceLocation(str);
+                ResourceLocation loc = ResourceLocation.parse(str);
                 return Collections.Pair.of(loc.getNamespace(), loc.getPath());
             }
             return Collections.Pair.of(null, str);
@@ -379,8 +379,8 @@ public final class Rules {
                     element.faces.entrySet(),
                     entry -> {
                         BlockElementFace face = entry.getValue();
-                        if (("#" + spriteName).equals(face.texture)) {
-                            return face.tintIndex;
+                        if (("#" + spriteName).equals(face.texture())) {
+                            return face.tintIndex();
                         }
                         return null;
                     }

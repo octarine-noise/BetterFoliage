@@ -129,7 +129,7 @@ public final class Matchers {
         }
 
         public ModelTextureList(String... args) {
-            this.modelLocation = new ResourceLocation(args[0]);
+            this.modelLocation = ResourceLocation.parse(args[0]);
             List<String> names = new ArrayList<>();
             for (int i = 1; i < args.length; i++) {
                 names.add(args[i]);
@@ -184,7 +184,7 @@ public final class Matchers {
                         for (int i = 1; i < elements.length; i++) {
                             textureNames.add(elements[i]);
                         }
-                        modelList.add(new ModelTextureList(new ResourceLocation(elements[0]), textureNames));
+                        modelList.add(new ModelTextureList(ResourceLocation.parse(elements[0]), textureNames));
                     }
                 }
             } catch (IOException e) {

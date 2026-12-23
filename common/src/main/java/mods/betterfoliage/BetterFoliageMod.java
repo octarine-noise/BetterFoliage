@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import mods.betterfoliage.config.Delegate;
 import mods.betterfoliage.config.MainConfig;
 import mods.betterfoliage.event.EventBus;
+import mods.betterfoliage.integration.SodiumIntegration;
 import mods.betterfoliage.platform.Services;
 import mods.betterfoliage.render.particle.FallingLeaves;
 import net.minecraft.client.KeyMapping;
@@ -60,6 +61,9 @@ public final class BetterFoliageMod {
 
     public static void init() {
         BetterFoliage.init();
+        if (Services.PLATFORM.isModLoaded("sodium")) {
+            SodiumIntegration.init();
+        }
     }
 
     /** Called at the start of every client tick. */
@@ -80,7 +84,7 @@ public final class BetterFoliageMod {
 
     public static Screen createConfigScreen(Screen parent) {
         List<String> prefix = Collections.singletonList(MOD_ID);
-        ResourceLocation background = new ResourceLocation("minecraft:textures/block/spruce_log.png");
+        ResourceLocation background = ResourceLocation.parse("minecraft:textures/block/spruce_log.png");
         Runnable saveAction = () -> {
             Delegate.saveConfig(config, configFile);
             Minecraft client = Minecraft.getInstance();

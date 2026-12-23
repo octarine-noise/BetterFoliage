@@ -3,16 +3,12 @@
   "minVersion": "0.8",
   "package": "mods.betterfoliage.fabric.mixin",
   "plugin": "mods.betterfoliage.MixinConnector",
-  "refmap": "${mod_id}.refmap.json",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
     "MixinBlockModelRenderer",
     "MixinChunkRebuildTaskFabric",
-    "MixinIndigoTerrainRenderContext",
-    "MixinSodiumBlockOcclusionCache",
-    "MixinSodiumBlockRenderer",
-    "MixinSodiumLightDataAccess"
+    "MixinIndigoTerrainRenderContext"
   ],
   "server": [],
   "injectors": {

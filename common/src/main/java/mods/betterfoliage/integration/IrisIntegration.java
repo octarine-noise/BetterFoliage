@@ -1,5 +1,6 @@
 package mods.betterfoliage.integration;
 
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import mods.betterfoliage.BetterFoliageMod;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.logging.log4j.Level;
@@ -10,89 +11,85 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 
 /**
- * Block ID support for Iris / Oculus shaders in Sodium-based chunk renderers.
+ * Block ID support for Iris shaders in the Sodium chunk renderer.
  *
- * Iris tags every vertex written into the chunk build buffers with the shader material ID of the block being
- * rendered. Swapping that ID lets Better Foliage geometry pick up the effects (e.g. waving) of another block.
+ * Iris tags every vertex written by the Sodium block renderer with the shader material ID of the block being
+ * rendered. Overriding that ID lets Better Foliage geometry pick up the effects (e.g. waving) of another block.
  */
 public final class IrisIntegration {
 
     private static final Logger LOGGER = BetterFoliageMod.logger(IrisIntegration.class);
 
-    private static final String[] IRIS_PACKAGES = {"net.irisshaders.iris", "net.coderbot.iris"};
-
-    private static final Class<?> buffersExtClass;
-    private static final MethodHandle setMaterialId;
-    private static final boolean hasLightValue;
-    private static final short blockRenderType;
+    private static final Class<?> vertexEncoderClass;
+    private static final MethodHandle overrideBlock;
+    private static final MethodHandle restoreBlock;
+    private static final Object renderingSettings;
+    private static final MethodHandle getBlockStateIds;
 
     static {
-        Class<?> extClass = null;
-        MethodHandle handle = null;
-        boolean lightValue = false;
-        short renderType = -1;
-        for (String pkg : IRIS_PACKAGES) {
-            try {
-                Class<?> cls = Class.forName(pkg + ".compat.sodium.impl.block_context.ChunkBuildBuffersExt");
-                MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-                try {
-                    handle = lookup.findVirtual(cls, "iris$setMaterialId",
-                            MethodType.methodType(void.class, BlockState.class, short.class, byte.class));
-                    lightValue = true;
-                } catch (NoSuchMethodException e) {
-                    handle = lookup.findVirtual(cls, "iris$setMaterialId",
-                            MethodType.methodType(void.class, BlockState.class, short.class));
-                }
-                try {
-                    renderType = Class.forName(pkg + ".vertices.ExtendedDataHelper").getField("BLOCK_RENDER_TYPE").getShort(null);
-                } catch (ReflectiveOperationException | LinkageError ignored) {
-                }
-                extClass = cls;
-                break;
-            } catch (ReflectiveOperationException | LinkageError e) {
-                handle = null;
-            }
+        Class<?> encoderClass = null;
+        MethodHandle override = null;
+        MethodHandle restore = null;
+        Object settings = null;
+        MethodHandle blockStateIds = null;
+        try {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            encoderClass = Class.forName("net.irisshaders.iris.vertices.sodium.terrain.VertexEncoderInterface");
+            override = lookup.findVirtual(encoderClass, "overrideBlock", MethodType.methodType(void.class, int.class));
+            restore = lookup.findVirtual(encoderClass, "restoreBlock", MethodType.methodType(void.class));
+            Class<?> settingsClass = Class.forName("net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings");
+            settings = settingsClass.getField("INSTANCE").get(null);
+            blockStateIds = lookup.findVirtual(settingsClass, "getBlockStateIds", MethodType.methodType(Object2IntMap.class));
+        } catch (ReflectiveOperationException | LinkageError e) {
+            encoderClass = null;
         }
-        buffersExtClass = extClass;
-        setMaterialId = handle;
-        hasLightValue = lightValue;
-        blockRenderType = renderType;
+        vertexEncoderClass = encoderClass;
+        overrideBlock = override;
+        restoreBlock = restore;
+        renderingSettings = settings;
+        getBlockStateIds = blockStateIds;
         LOGGER.log(Level.INFO, "Iris block ID integration is " + (isAvailable() ? "enabled" : "disabled"));
     }
 
     private IrisIntegration() {}
 
     public static boolean isAvailable() {
-        return buffersExtClass != null && setMaterialId != null;
+        return vertexEncoderClass != null;
     }
 
     /**
      * Runs the render function with the shader material ID of another block state.
      *
-     * @param chunkBuffers the chunk build buffers of the Sodium-based renderer the geometry is written to
+     * @param renderer the Sodium block renderer the geometry is written by
      */
-    public static void renderAs(Object chunkBuffers, BlockState renderAsState, BlockState actualState, Runnable func) {
-        if (!isAvailable() || !buffersExtClass.isInstance(chunkBuffers)) {
+    @SuppressWarnings("unchecked")
+    public static void renderAs(Object renderer, BlockState renderAsState, BlockState actualState, Runnable func) {
+        if (!isAvailable() || !vertexEncoderClass.isInstance(renderer)) {
             func.run();
             return;
         }
-        setMaterial(chunkBuffers, renderAsState, actualState);
+        int blockId;
+        try {
+            Object2IntMap<BlockState> ids = (Object2IntMap<BlockState>) getBlockStateIds.invoke(renderingSettings);
+            if (ids == null || !ids.containsKey(renderAsState)) {
+                func.run();
+                return;
+            }
+            blockId = ids.getInt(renderAsState);
+            overrideBlock.invoke(renderer, blockId);
+        } catch (Throwable e) {
+            LOGGER.log(Level.WARN, "Could not set Iris block ID", e);
+            func.run();
+            return;
+        }
         try {
             func.run();
         } finally {
-            setMaterial(chunkBuffers, actualState, actualState);
-        }
-    }
-
-    private static void setMaterial(Object chunkBuffers, BlockState state, BlockState lightSource) {
-        try {
-            if (hasLightValue) {
-                setMaterialId.invoke(chunkBuffers, state, blockRenderType, (byte) lightSource.getLightEmission());
-            } else {
-                setMaterialId.invoke(chunkBuffers, state, blockRenderType);
+            try {
+                restoreBlock.invoke(renderer);
+            } catch (Throwable e) {
+                LOGGER.log(Level.WARN, "Could not restore Iris block ID", e);
             }
-        } catch (Throwable e) {
-            LOGGER.log(Level.WARN, "Could not set Iris block ID", e);
         }
     }
 }

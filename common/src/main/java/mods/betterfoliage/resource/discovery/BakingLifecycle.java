@@ -11,7 +11,9 @@ import net.minecraft.client.resources.model.ModelState;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.client.resources.model.Material;
+import mods.betterfoliage.mixin.ModelBakeryAccessor;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import mods.betterfoliage.event.ModelBakeEvent;
@@ -21,6 +23,7 @@ import mods.betterfoliage.event.SubscribeEvent;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
 
+import javax.annotation.Nullable;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -74,7 +77,7 @@ public final class BakingLifecycle {
 
     public interface ModelBakingKey {
         default BakedModel bake(ModelBakingContext ctx) {
-            return ctx.getUnbaked().bake(ctx.baker, ctx.spriteGetter, ctx.transform, ctx.location);
+            return ctx.getUnbaked().bake(ctx.baker, ctx.spriteGetter, ctx.transform);
         }
     }
 
@@ -82,7 +85,7 @@ public final class BakingLifecycle {
         void onModelsLoaded(
                 ModelBakery bakery,
                 Set<ResourceLocation> sprites,
-                Map<ResourceLocation, ModelBakingKey> replacements
+                Map<ModelResourceLocation, ModelBakingKey> replacements
         );
     }
 
@@ -90,6 +93,8 @@ public final class BakingLifecycle {
         public final ModelBakery bakery;
         public final BlockState blockState;
         public final ResourceLocation modelLocation;
+        /** The model at {@link #modelLocation}, if it is not looked up by its location (top-level models) */
+        @Nullable public final UnbakedModel unbaked;
         public final Set<ResourceLocation> sprites;
         public final Map<ResourceLocation, ModelBakingKey> replacements;
         public final Logger logger;
@@ -98,6 +103,7 @@ public final class BakingLifecycle {
                 ModelBakery bakery,
                 BlockState blockState,
                 ResourceLocation modelLocation,
+                @Nullable UnbakedModel unbaked,
                 Set<ResourceLocation> sprites,
                 Map<ResourceLocation, ModelBakingKey> replacements,
                 Logger logger
@@ -105,17 +111,18 @@ public final class BakingLifecycle {
             this.bakery = bakery;
             this.blockState = blockState;
             this.modelLocation = modelLocation;
+            this.unbaked = unbaked;
             this.sprites = sprites;
             this.replacements = replacements;
             this.logger = logger;
         }
 
         public UnbakedModel getUnbaked() {
-            return getUnbaked(modelLocation);
+            return unbaked != null ? unbaked : getUnbaked(modelLocation);
         }
 
         public UnbakedModel getUnbaked(ResourceLocation location) {
-            return bakery.getModel(location);
+            return ((ModelBakeryAccessor) bakery).betterfoliage$getModel(location);
         }
 
         public void addReplacement(ModelBakingKey key) {
@@ -143,7 +150,7 @@ public final class BakingLifecycle {
                 Map<ResourceLocation, ModelBakingKey> replacements,
                 Logger logger
         ) {
-            return new ModelDiscoveryContext(bakery, blockState, modelLocation, sprites, replacements, logger);
+            return new ModelDiscoveryContext(bakery, blockState, modelLocation, null, sprites, replacements, logger);
         }
 
         @Override
@@ -177,6 +184,8 @@ public final class BakingLifecycle {
         public final ResourceLocation location;
         public final ModelState transform;
         public final Logger logger;
+        /** The model at {@link #location}, if it is not looked up by its location (top-level models) */
+        @Nullable public final UnbakedModel unbaked;
 
         public ModelBakingContext(
                 ModelBaker baker,
@@ -185,15 +194,27 @@ public final class BakingLifecycle {
                 ModelState transform,
                 Logger logger
         ) {
+            this(baker, spriteGetter, location, transform, logger, null);
+        }
+
+        public ModelBakingContext(
+                ModelBaker baker,
+                Function<Material, TextureAtlasSprite> spriteGetter,
+                ResourceLocation location,
+                ModelState transform,
+                Logger logger,
+                @Nullable UnbakedModel unbaked
+        ) {
             this.baker = baker;
             this.spriteGetter = spriteGetter;
             this.location = location;
             this.transform = transform;
             this.logger = logger;
+            this.unbaked = unbaked;
         }
 
         public UnbakedModel getUnbaked() {
-            return baker.getModel(location);
+            return unbaked != null ? unbaked : baker.getModel(location);
         }
 
         public BakedModel getBaked() {
@@ -238,7 +259,7 @@ public final class BakingLifecycle {
         public final List<ModelDiscovery> discoverers = new ArrayList<>();
         private final List<WeakReference<Runnable>> callbacks = new ArrayList<>();
 
-        private final Map<ResourceLocation, ModelBakingKey> replacements = new HashMap<>();
+        private final Map<ModelResourceLocation, ModelBakingKey> replacements = new HashMap<>();
         private final Set<ResourceLocation> sprites = new HashSet<>();
 
         /** Completed when model discovery has finished, the block atlas has to wait for its sprites */
@@ -299,19 +320,20 @@ public final class BakingLifecycle {
         }
 
         /**
-         * @return the baked replacement model for the location, or null if the original model should be baked
+         * @return the baked replacement for the top-level model, or null if the original model should be baked
          */
         public BakedModel onBake(
                 ModelBaker baker,
                 Function<Material, TextureAtlasSprite> spriteGetter,
                 ModelState transform,
-                ResourceLocation location
+                ModelResourceLocation location,
+                UnbakedModel unbaked
         ) {
             ModelBakingKey replacement = replacements.get(location);
             if (replacement == null) {
                 return null;
             }
-            ModelBakingContext ctx = new ModelBakingContext(baker, spriteGetter, location, transform, detailLogger);
+            ModelBakingContext ctx = new ModelBakingContext(baker, spriteGetter, location.id(), transform, detailLogger, unbaked);
             detailLogger.log(Level.INFO, "Baking replacement for [" + ctx.getUnbaked().getClass().getSimpleName() + "] "
                     + location + " -> " + replacement);
             try {

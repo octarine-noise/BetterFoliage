@@ -1,0 +1,67 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev'
+}
+
+base {
+    archivesName = "BetterFoliageNeoForge-${minecraft_version}"
+}
+
+configurations {
+    devMods {
+        transitive = false
+    }
+}
+
+dependencies {
+    compileOnly("net.caffeinemc:sodium-neoforge-mod:${sodium_version}") { transitive = false }
+    compileOnly("org.sinytra.forgified-fabric-api:fabric-renderer-api-v1:${forgified_fabric_renderer_api_version}") { transitive = false }
+    compileOnly("org.sinytra.forgified-fabric-api:fabric-api-base:${forgified_fabric_api_base_version}") { transitive = false }
+    compileOnly("maven.modrinth:embeddium:${embeddium_version}") { transitive = false }
+
+    // Optional integrations for the dev client, enabled with -PwithSodium=true, -PwithIris=true or -PwithEmbeddium=true
+    if (project.findProperty('withSodium') == 'true' || project.findProperty('withIris') == 'true') {
+        devMods("maven.modrinth:sodium:mc${minecraft_version}-${sodium_version.split('\\+')[0]}-neoforge")
+    }
+    if (project.findProperty('withIris') == 'true') {
+        devMods("maven.modrinth:iris:${iris_version}-neoforge")
+    }
+    if (project.findProperty('withEmbeddium') == 'true') {
+        devMods("maven.modrinth:embeddium:${embeddium_version}")
+    }
+}
+
+// Sodium on NeoForge is an FML service that only loads from the mods folder, not from the classpath
+def syncDevMods = tasks.register('syncDevMods', Sync) {
+    from configurations.devMods
+    into file('run/mods')
+}
+
+tasks.matching { it.name == 'runClient' }.configureEach {
+    dependsOn syncDevMods
+}
+
+neoForge {
+    version = neoforge_version
+
+    def at = project(':common').file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+    runs {
+        client {
+            client()
+            ideName = "NeoForge Client (${project.path})"
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}

@@ -77,11 +77,12 @@ public abstract class AbstractParticle extends TextureSheetParticle {
         rotation.mul(Axis.ZP.rotation(angle));
         int lightmapCoord = getLightColor(tickDelta);
 
+        // Camera.rotation() faces the opposite way since 1.20.5, so the corners are mirrored to keep the front side visible
         Double3[] coords = new Double3[]{
-                new Double3(-1.0, -1.0, 0.0),
-                new Double3(-1.0, 1.0, 0.0),
+                new Double3(1.0, -1.0, 0.0),
                 new Double3(1.0, 1.0, 0.0),
-                new Double3(1.0, -1.0, 0.0)
+                new Double3(-1.0, 1.0, 0.0),
+                new Double3(-1.0, -1.0, 0.0)
         };
         Double3 cameraPos = new Double3(camera.getPosition().x(), camera.getPosition().y(), camera.getPosition().z());
         for (int i = 0; i < coords.length; i++) {
@@ -104,11 +105,10 @@ public abstract class AbstractParticle extends TextureSheetParticle {
     private void renderVertex(
             VertexConsumer vertexConsumer, Double3 vertex, float u, float v, float alpha, int lightmapCoord) {
         vertexConsumer
-                .vertex(vertex.x, vertex.y, vertex.z)
-                .uv(u, v)
-                .color(rCol, gCol, bCol, alpha)
-                .uv2(lightmapCoord)
-                .endVertex();
+                .addVertex((float) vertex.x, (float) vertex.y, (float) vertex.z)
+                .setUv(u, v)
+                .setColor(rCol, gCol, bCol, alpha)
+                .setLight(lightmapCoord);
     }
 
     public void setColor(Color color) {

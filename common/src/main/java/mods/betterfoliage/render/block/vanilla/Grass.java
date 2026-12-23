@@ -213,7 +213,7 @@ public final class Grass {
 
         private static final SpriteSetDelegate grassTuftSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_grass_long_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_grass_long_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<TuftMeshes.TuftShapeKey[]> grassTuftShapes =
@@ -266,7 +266,7 @@ public final class Grass {
                 BetterFoliage.modelManager.lazy(() -> {
                     List<HalfBakedQuad>[] result = new List[64];
                     for (int i = 0; i < 64; i++) {
-                        result[i] = TuftMeshes.fullCubeTextured(new ResourceLocation("block/snow"), -1);
+                        result[i] = TuftMeshes.fullCubeTextured(ResourceLocation.parse("block/snow"), -1);
                     }
                     return result;
                 });

@@ -25,15 +25,15 @@ public final class Resources {
 
     public static ResourceLocation prependLocation(ResourceLocation location, String basePath) {
         String stripped = Misc.stripEnd(basePath, "/");
-        return new ResourceLocation(location.getNamespace(), stripped + "/" + location.getPath());
+        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), stripped + "/" + location.getPath());
     }
 
     public static ResourceLocation plus(ResourceLocation location, String str) {
-        return new ResourceLocation(location.getNamespace(), location.getPath() + str);
+        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), location.getPath() + str);
     }
 
     public static Resource get(ResourceManager manager, String domain, String path) {
-        return get(manager, new ResourceLocation(domain, path));
+        return get(manager, ResourceLocation.fromNamespaceAndPath(domain, path));
     }
 
     public static Resource get(ResourceManager manager, ResourceLocation location) {

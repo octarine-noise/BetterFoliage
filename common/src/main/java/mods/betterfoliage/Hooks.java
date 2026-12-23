@@ -50,8 +50,7 @@ public final class Hooks {
                 && state.getBlock() == Blocks.SOUL_SAND
                 && world.getBlockState(pos.relative(Direction.UP)).isAir()
                 && Math.random() < MainConfig.Config.risingSoul.chance.get()) {
-            new RisingSouls.RisingSoulParticle(world, pos).addIfValid();
-        }
+            new RisingSouls.RisingSoulParticle(world, pos).addIfValid();        }
 
         if (MainConfig.Config.enabled.get()
                 && MainConfig.Config.fallingLeaves.enabled.get()

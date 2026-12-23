@@ -170,7 +170,7 @@ public final class Leaf {
 
         private static final SpriteSetDelegate leafSpritesSnowed = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_leaves_snowed_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_leaves_snowed_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<List<Quads.Quad>>> leafModelsBase =

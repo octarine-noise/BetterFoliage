@@ -15,7 +15,7 @@ public class GeneratedGrass {
     public final Sprites.Atlas atlas;
 
     public GeneratedGrass(String sprite, boolean isSnowed) {
-        this(new ResourceLocation(sprite), isSnowed);
+        this(ResourceLocation.parse(sprite), isSnowed);
     }
 
     public GeneratedGrass(ResourceLocation baseSprite, boolean isSnowed) {

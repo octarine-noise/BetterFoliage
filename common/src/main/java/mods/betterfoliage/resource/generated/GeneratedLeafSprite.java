@@ -86,7 +86,7 @@ public class GeneratedLeafSprite {
 
     public Resource getLeafMask(String type, int maxSize) {
         return getMultisizeTexture(maxSize, size ->
-                Sprites.Atlas.BLOCKS.file(new ResourceLocation(BetterFoliageMod.MOD_ID,
+                Sprites.Atlas.BLOCKS.file(ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID,
                         "blocks/leafmask_" + size + "_" + type)));
     }
 

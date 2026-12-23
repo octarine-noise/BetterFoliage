@@ -166,13 +166,13 @@ public final class Dirt {
 
         private static final SpriteSetDelegate algaeSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_algae_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_algae_" + idx)
         );
 
         private static final SpriteSetDelegate reedSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
                 id -> new CenteredSprite(id, 2, 1).register(BetterFoliage.generatedPack),
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_reed_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_reed_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<HalfBakedQuad>[]> algaeModels =

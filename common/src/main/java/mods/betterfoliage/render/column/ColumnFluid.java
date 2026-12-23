@@ -136,11 +136,9 @@ public final class ColumnFluid implements SpecialRenderData {
             float u = Mth.lerp(z, Mth.lerp(x, edges[0][0].u, edges[1][0].u), Mth.lerp(x, edges[0][1].u, edges[1][1].u));
             float v = Mth.lerp(z, Mth.lerp(x, edges[0][0].v, edges[1][0].v), Mth.lerp(x, edges[0][1].v, edges[1][1].v));
             Vector3f position = ctx.matrixStack.last().pose().transformPosition(x, height, z, new Vector3f());
-            ctx.buffer.vertex(
-                    position.x(), position.y(), position.z(),
-                    ((vertex.color >> 16) & 255) / 255.0f, ((vertex.color >> 8) & 255) / 255.0f,
-                    (vertex.color & 255) / 255.0f, (vertex.color >>> 24) / 255.0f,
-                    u, v, OverlayTexture.NO_OVERLAY, light, 0.0f, 1.0f, 0.0f
+            ctx.buffer.addVertex(
+                    position.x(), position.y(), position.z(), vertex.color, u, v,
+                    OverlayTexture.NO_OVERLAY, light, 0.0f, 1.0f, 0.0f
             );
         }
     }

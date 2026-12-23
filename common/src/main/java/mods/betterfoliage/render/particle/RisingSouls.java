@@ -38,14 +38,14 @@ public final class RisingSouls {
                         return id;
                     }
                 },
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "particle/rising_soul_" + idx));
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "particle/rising_soul_" + idx));
 
         private static final SpriteDelegate TRACK_ICON_DELEGATE = new SpriteDelegate(
                 Sprites.Atlas.PARTICLES,
                 new java.util.function.Supplier<ResourceLocation>() {
                     @Override
                     public ResourceLocation get() {
-                        return new ResourceLocation(BetterFoliageMod.MOD_ID, "particle/soul_track");
+                        return ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "particle/soul_track");
                     }
                 });
 

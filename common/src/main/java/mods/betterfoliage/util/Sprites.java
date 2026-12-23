@@ -32,7 +32,7 @@ public final class Sprites {
         }
 
         public ResourceLocation file(ResourceLocation resource) {
-            return new ResourceLocation(resource.getNamespace(), "textures/" + resource.getPath() + ".png");
+            return ResourceLocation.fromNamespaceAndPath(resource.getNamespace(), "textures/" + resource.getPath() + ".png");
         }
 
         private TextureAtlas atlas() {
@@ -49,7 +49,7 @@ public final class Sprites {
     }
 
     public static TextureAtlasSprite get(TextureAtlas atlas, String name) {
-        return get(atlas, new ResourceLocation(name));
+        return get(atlas, ResourceLocation.parse(name));
     }
 
     public static BufferedImage loadSprite(ResourceManager manager, ResourceLocation id) throws IOException {

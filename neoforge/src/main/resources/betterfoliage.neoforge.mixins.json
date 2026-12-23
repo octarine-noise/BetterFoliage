@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "mods.betterfoliage.neoforge.mixin",
+  "plugin": "mods.betterfoliage.MixinConnector",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [],
+  "client": [
+    "MixinBlockModelRenderer",
+    "MixinChunkRebuildTaskNeoForge",
+    "MixinEmbeddiumBlockOcclusionCache",
+    "MixinEmbeddiumBlockRenderer",
+    "MixinEmbeddiumChunkBuilderMeshingTask",
+    "MixinEmbeddiumLightDataAccess"
+  ],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -3,9 +3,12 @@ package mods.betterfoliage.resource.generated;
 import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -16,6 +19,7 @@ import java.io.InputStream;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -31,6 +35,7 @@ public final class ResourceGeneration {
     public static class GeneratedTexturePack extends Misc.HasLogger implements PackResources {
         public final String nameSpace;
         public final String packName;
+        private final PackLocationInfo location;
 
         public final Map<Object, ResourceLocation> identifiers = Collections.synchronizedMap(new HashMap<>());
         public final Map<ResourceLocation, byte[]> resources = Collections.synchronizedMap(new HashMap<>());
@@ -38,16 +43,12 @@ public final class ResourceGeneration {
         public GeneratedTexturePack(String nameSpace, String packName) {
             this.nameSpace = nameSpace;
             this.packName = packName;
+            this.location = new PackLocationInfo(packName, Component.literal(packName), PackSource.BUILT_IN, Optional.empty());
         }
 
         @Override
-        public String packId() {
-            return packName;
-        }
-
-        @Override
-        public boolean isBuiltin() {
-            return true;
+        public PackLocationInfo location() {
+            return location;
         }
 
         @Override
@@ -78,7 +79,7 @@ public final class ResourceGeneration {
                 return existing;
             }
 
-            ResourceLocation id = new ResourceLocation(nameSpace, UUID.randomUUID().toString());
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(nameSpace, UUID.randomUUID().toString());
             ResourceLocation fileName = atlas.file(id);
             byte[] resource;
             try {

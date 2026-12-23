@@ -107,11 +107,11 @@ public final class Cactus {
         }
 
         public static final ResourceLocation cactusCrossSprite =
-                new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_cactus");
+                ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_cactus");
 
         private static final SpriteSetDelegate cactusArmSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_cactus_arm_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_cactus_arm_" + idx)
         );
 
         @SuppressWarnings("unchecked")

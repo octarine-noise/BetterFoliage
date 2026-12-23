@@ -69,7 +69,7 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
             for (String leafType : allTypes) {
                 List<ResourceLocation> locations = new ArrayList<ResourceLocation>();
                 for (int idx = 0; idx < 16; idx++) {
-                    ResourceLocation loc = new ResourceLocation(
+                    ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(
                             BetterFoliageMod.MOD_ID, "particle/falling_leaf_" + leafType + "_" + idx);
                     if (Resources.getResourceManager().getResource(Sprites.Atlas.PARTICLES.file(loc)).isPresent()) {
                         locations.add(loc);
@@ -91,7 +91,7 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
                 List<net.minecraft.client.renderer.texture.TextureAtlasSprite> sprites =
                         new ArrayList<net.minecraft.client.renderer.texture.TextureAtlasSprite>();
                 for (int idx = 0; idx < 16; idx++) {
-                    ResourceLocation loc = new ResourceLocation(
+                    ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(
                             BetterFoliageMod.MOD_ID, "particle/falling_leaf_" + leafType + "_" + idx);
                     net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = event.getMap().getSprite(loc);
                     if (!sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) {

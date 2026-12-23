@@ -44,53 +44,46 @@ final class FluidQuadCapture implements VertexConsumer {
     }
 
     @Override
-    public VertexConsumer vertex(double x, double y, double z) {
+    public VertexConsumer addVertex(float x, float y, float z) {
         current = new Vertex();
         // the fluid renderer works in chunk section coordinates
-        current.x = (float) x - (pos.getX() & 15);
-        current.z = (float) z - (pos.getZ() & 15);
+        current.x = x - (pos.getX() & 15);
+        current.z = z - (pos.getZ() & 15);
         vertices.add(current);
         return this;
     }
 
     @Override
-    public VertexConsumer color(int red, int green, int blue, int alpha) {
-        current.color = (alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | (blue & 0xFF);
+    public VertexConsumer setColor(int argb) {
+        current.color = argb;
         return this;
     }
 
     @Override
-    public VertexConsumer uv(float u, float v) {
+    public VertexConsumer setColor(int red, int green, int blue, int alpha) {
+        return setColor((alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | (blue & 0xFF));
+    }
+
+    @Override
+    public VertexConsumer setUv(float u, float v) {
         current.u = u;
         current.v = v;
         return this;
     }
 
     @Override
-    public VertexConsumer overlayCoords(int u, int v) {
+    public VertexConsumer setUv1(int u, int v) {
         return this;
     }
 
     @Override
-    public VertexConsumer uv2(int u, int v) {
+    public VertexConsumer setUv2(int u, int v) {
         return this;
     }
 
     @Override
-    public VertexConsumer normal(float x, float y, float z) {
+    public VertexConsumer setNormal(float x, float y, float z) {
         return this;
-    }
-
-    @Override
-    public void endVertex() {
-    }
-
-    @Override
-    public void defaultColor(int red, int green, int blue, int alpha) {
-    }
-
-    @Override
-    public void unsetDefaultColor() {
     }
 
     /**

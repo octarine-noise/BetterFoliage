@@ -116,7 +116,7 @@ public class RuleBasedDiscovery extends ModelDiscovery.AbstractModelDiscovery {
 
         protected ResourceLocation location(Map<String, String> map, String key) {
             String raw = map.get(key);
-            ResourceLocation result = raw != null ? new ResourceLocation(raw) : null;
+            ResourceLocation result = raw != null ? ResourceLocation.parse(raw) : null;
             if (result == null) {
                 detailLogger.log(Level.WARN, "Cannot find texture parameter \"" + key + "\"");
             }

@@ -149,12 +149,12 @@ public final class Sand {
 
         private static final SpriteSetDelegate coralTuftSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_coral_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_coral_" + idx)
         );
 
         private static final SpriteSetDelegate coralCrustSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> new ResourceLocation(BetterFoliageMod.MOD_ID, "blocks/better_crust_" + idx)
+                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_crust_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<HalfBakedQuad>[][]> coralTuftModels =

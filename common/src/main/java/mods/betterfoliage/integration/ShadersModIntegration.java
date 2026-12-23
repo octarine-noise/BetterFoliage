@@ -33,15 +33,15 @@ public final class ShadersModIntegration {
             CommonRefs.Shaders.INSTANCE.blockLightLevel08
     );
 
-    /** Iris / Oculus block ID hook of the active Sodium-based chunk renderer, null if not available */
-    public static ChunkBufferRenderAs oculusRenderAs = null;
+    /** Iris block ID hook of the Sodium chunk renderer, null if not available */
+    public static ChunkBufferRenderAs chunkRenderAs = null;
 
     public interface ChunkBufferRenderAs {
         void renderAs(VertexConsumer buffer, BlockState renderAsState, BlockState actualState, Runnable func);
     }
 
     public static final BlockState defaultLeaves = Blocks.OAK_LEAVES.defaultBlockState();
-    public static final BlockState defaultGrass = Blocks.GRASS.defaultBlockState();
+    public static final BlockState defaultGrass = Blocks.SHORT_GRASS.defaultBlockState();
 
     public static float[] diffuseShades = computeDiffuseShades(ShadersModIntegration::diffuseLight);
 
@@ -149,8 +149,8 @@ public final class ShadersModIntegration {
         Object buffer = ctx instanceof RenderCtxVanilla ? ((RenderCtxVanilla) ctx).buffer : null;
         if (buffer instanceof BufferBuilder) {
             renderAs((BufferBuilder) buffer, state, RenderShape.MODEL, enabled, func);
-        } else if (oculusRenderAs != null && enabled && buffer != null) {
-            oculusRenderAs.renderAs((VertexConsumer) buffer, state, ctx.getState(), func);
+        } else if (chunkRenderAs != null && enabled && buffer != null) {
+            chunkRenderAs.renderAs((VertexConsumer) buffer, state, ctx.getState(), func);
         } else {
             func.run();
         }

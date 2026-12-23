@@ -1,12 +1,13 @@
 plugins {
     id 'multiloader-common'
-    id 'net.neoforged.moddev.legacyforge'
+    id 'net.neoforged.moddev'
 }
 
-legacyForge {
-    mcpVersion = minecraft_version
-    if (file("src/main/resources/META-INF/accesstransformer.cfg").exists()) {
-        accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
+neoForge {
+    neoFormVersion = neo_form_version
+    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+    if (at.exists()) {
+        accessTransformers.from(at.absolutePath)
     }
     parchment {
         minecraftVersion = parchment_minecraft
@@ -24,7 +25,15 @@ configurations {
 
 dependencies {
     compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    // fabric and neoforge both bundle mixinextras, so it is safe to use it in common
+    compileOnly group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.4.1'
+    annotationProcessor group: 'io.github.llamalad7', name: 'mixinextras-common', version: '0.4.1'
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+
+    // Sodium has the same classes on both loaders, the NeoForge build is used because it has Mojang mappings
+    compileOnly("net.caffeinemc:sodium-neoforge-mod:${sodium_version}") { transitive = false }
+    compileOnly("org.sinytra.forgified-fabric-api:fabric-renderer-api-v1:${forgified_fabric_renderer_api_version}") { transitive = false }
+    compileOnly("org.sinytra.forgified-fabric-api:fabric-api-base:${forgified_fabric_api_base_version}") { transitive = false }
 
     javacc 'net.java.dev.javacc:javacc:7.0.10'
 }

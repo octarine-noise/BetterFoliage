@@ -257,7 +257,7 @@ public final class HalfBaked {
         if (quad.sprite == null) {
             throw new IllegalStateException("Quad must have a texture assigned before baking");
         }
-        int stride = DefaultVertexFormat.BLOCK.getIntegerSize();
+        int stride = DefaultVertexFormat.BLOCK.getVertexSize() / 4;
         int[] vertexData = new int[stride * 4];
         Double3 quadNormal = quad.getNormal();
         for (int vIdx = 0; vIdx < 4; vIdx++) {
@@ -289,7 +289,7 @@ public final class HalfBaked {
     }
 
     public static HalfBakedQuad unbake(BakedQuad bakedQuad) {
-        int size = DefaultVertexFormat.BLOCK.getIntegerSize();
+        int size = DefaultVertexFormat.BLOCK.getVertexSize() / 4;
         Vertex[] verts = new Vertex[4];
         for (int vIdx = 0; vIdx < 4; vIdx++) {
             int[] vertices = bakedQuad.getVertices();
