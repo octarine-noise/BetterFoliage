@@ -67,7 +67,7 @@ public abstract class RenderCtxBase implements BlockContext.BlockCtx {
     }
 
     public boolean shouldRender(Direction side) {
-        return side == null || !checkSides || Block.shouldRenderFace(getState(), getWorld(), getPos(), side, getPos().relative(side));
+        return side == null || !checkSides || Block.shouldRenderFace(getState(), getWorld().getBlockState(getPos().relative(side)), side);
     }
 
     public void renderQuads(Iterable<HalfBakedQuad> quads) {
@@ -91,8 +91,8 @@ public abstract class RenderCtxBase implements BlockContext.BlockCtx {
             BlockPos pos,
             RandomSource random) {
         BlockContext.BasicBlockCtx blockCtx = new BlockContext.BasicBlockCtx(chunkRenderCache, pos);
-        net.minecraft.client.resources.model.BakedModel model =
-                blockRendererDispatcher.getBlockModelShaper().getBlockModel(blockCtx.getState());
+        net.minecraft.client.renderer.block.model.BlockStateModel model =
+                blockRendererDispatcher.getBlockModel(blockCtx.getState());
         random.setSeed(blockCtx.getSeed());
         Object data = model instanceof SpecialRenderModel
                 ? ((SpecialRenderModel) model).prepare(blockCtx, random)

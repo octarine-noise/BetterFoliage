@@ -23,9 +23,9 @@ import mods.betterfoliage.util.Collections;
 import mods.betterfoliage.util.Geometry;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -72,7 +72,7 @@ public final class Sand {
         }
 
         @Override
-        public boolean canRenderInLayer(RenderType layer) {
+        public boolean canRenderInLayer(ChunkSectionLayer layer) {
             boolean hasCoral = false;
             for (int i = 0; i < 6; i++) {
                 if (crustIdx[i] != null || tuftIdx[i] != null) {
@@ -131,7 +131,7 @@ public final class Sand {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, RenderType layer) {
+        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
             super.renderLayer(ctx, data, layer);
             if (data instanceof SandRenderData && layer == Layers.coral) {
                 SandRenderData renderData = (SandRenderData) data;
@@ -149,12 +149,12 @@ public final class Sand {
 
         private static final SpriteSetDelegate coralTuftSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_coral_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_coral_" + idx)
         );
 
         private static final SpriteSetDelegate coralCrustSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_crust_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_crust_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<HalfBakedQuad>[][]> coralTuftModels =

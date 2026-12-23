@@ -5,7 +5,7 @@ import mods.betterfoliage.util.Resources;
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -16,21 +16,21 @@ import java.util.Objects;
 import java.util.function.Function;
 
 public class GeneratedLeafSprite {
-    public final ResourceLocation baseSprite;
+    public final Identifier baseSprite;
     public final String leafType;
     public final Sprites.Atlas atlas;
 
-    public GeneratedLeafSprite(ResourceLocation baseSprite, String leafType) {
+    public GeneratedLeafSprite(Identifier baseSprite, String leafType) {
         this(baseSprite, leafType, Sprites.Atlas.BLOCKS);
     }
 
-    public GeneratedLeafSprite(ResourceLocation baseSprite, String leafType, Sprites.Atlas atlas) {
+    public GeneratedLeafSprite(Identifier baseSprite, String leafType, Sprites.Atlas atlas) {
         this.baseSprite = baseSprite;
         this.leafType = leafType;
         this.atlas = atlas;
     }
 
-    public ResourceLocation register(ResourceGeneration.GeneratedTexturePack pack) {
+    public Identifier register(ResourceGeneration.GeneratedTexturePack pack) {
         return pack.register(atlas, this, this::draw);
     }
 
@@ -86,11 +86,11 @@ public class GeneratedLeafSprite {
 
     public Resource getLeafMask(String type, int maxSize) {
         return getMultisizeTexture(maxSize, size ->
-                Sprites.Atlas.BLOCKS.file(ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID,
+                Sprites.Atlas.BLOCKS.file(Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID,
                         "blocks/leafmask_" + size + "_" + type)));
     }
 
-    public Resource getMultisizeTexture(int maxSize, Function<Integer, ResourceLocation> maskPath) {
+    public Resource getMultisizeTexture(int maxSize, Function<Integer, Identifier> maskPath) {
         int size = maxSize;
         List<Integer> sizes = new ArrayList<>();
         while (size > 2) {
@@ -106,7 +106,7 @@ public class GeneratedLeafSprite {
         return null;
     }
 
-    public GeneratedLeafSprite copy(ResourceLocation baseSprite, String leafType, Sprites.Atlas atlas) {
+    public GeneratedLeafSprite copy(Identifier baseSprite, String leafType, Sprites.Atlas atlas) {
         return new GeneratedLeafSprite(baseSprite, leafType, atlas);
     }
 

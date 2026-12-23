@@ -1,21 +1,24 @@
 package mods.betterfoliage.resource.discovery;
 
 import com.google.common.base.Joiner;
-import mods.betterfoliage.BetterFoliage;
 import mods.betterfoliage.util.Misc;
+import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.SingleVariant;
+import net.minecraft.client.renderer.block.model.TextureSlots;
+import net.minecraft.client.renderer.block.model.Variant;
+import net.minecraft.client.renderer.block.model.multipart.MultiPartModel;
+import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.resources.model.WeightedVariants;
+import mods.betterfoliage.mixin.ModelBakeryAccessor;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.block.BlockModelShaper;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.UnbakedModel;
-import mods.betterfoliage.mixin.ModelBakeryAccessor;
-import net.minecraft.client.renderer.block.model.MultiVariant;
-import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
-import mods.betterfoliage.mixin.BlockModelAccessor;
-import net.minecraft.core.registries.BuiltInRegistries;
 import org.apache.logging.log4j.Level;
 
 import java.util.ArrayList;
@@ -27,72 +30,84 @@ public final class ModelDiscovery {
 
     private ModelDiscovery() {}
 
-    public static boolean modelDerivesFrom(ModelBakery bakery, BlockModel model, ResourceLocation location, ResourceLocation target) {
+    public static boolean modelDerivesFrom(ModelBakery bakery, Identifier location, Identifier target) {
         if (location.equals(target)) {
             return true;
         }
-        ResourceLocation parentLocation = ((BlockModelAccessor) model).betterfoliage$getParentLocation();
-        if (parentLocation == null) {
-            return false;
+        for (Identifier ancestor : getAncestry(bakery, location)) {
+            if (ancestor.equals(target)) {
+                return true;
+            }
         }
-        UnbakedModel parentModel = getModel(bakery, parentLocation);
-        BlockModel parent = parentModel instanceof BlockModel ? (BlockModel) parentModel : null;
-        if (parent == null) {
-            return false;
-        }
-        return modelDerivesFrom(bakery, parent, parentLocation, target);
+        return false;
     }
 
-    public static UnbakedModel getModel(ModelBakery bakery, ResourceLocation location) {
-        return ((ModelBakeryAccessor) bakery).betterfoliage$getModel(location);
+    public static UnbakedModel getModel(ModelBakery bakery, Identifier location) {
+        ResolvedModel resolved = ((ModelBakeryAccessor) bakery).betterfoliage$getResolvedModels().get(location);
+        return resolved != null ? resolved.wrapped() : null;
     }
 
-    public static List<ResourceLocation> getAncestry(ModelBakery bakery, ResourceLocation location) {
-        if (!(getModel(bakery, location) instanceof BlockModel model)) {
-            List<ResourceLocation> result = new ArrayList<>();
-            result.add(location);
-            return result;
+    public static ResolvedModel getResolved(ModelBakery bakery, Identifier location) {
+        return ((ModelBakeryAccessor) bakery).betterfoliage$getResolvedModels().get(location);
+    }
+
+    public static List<Identifier> getAncestry(ModelBakery bakery, Identifier location) {
+        List<Identifier> result = new ArrayList<>();
+        Identifier current = location;
+        int guard = 0;
+        while (current != null && guard++ < 64) {
+            result.add(current);
+            UnbakedModel model = getModel(bakery, current);
+            current = model instanceof BlockModel blockModel ? blockModel.parent() : null;
         }
-        List<ResourceLocation> parentAncestry;
-        ResourceLocation parentLocation = ((BlockModelAccessor) model).betterfoliage$getParentLocation();
-        if (parentLocation != null) {
-            parentAncestry = getAncestry(bakery, parentLocation);
-        } else {
-            parentAncestry = new ArrayList<>();
-        }
-        List<ResourceLocation> result = new ArrayList<>();
-        result.add(location);
-        result.addAll(parentAncestry);
         return result;
+    }
+
+    public static List<Identifier> ancestryOf(ModelBakery bakery, Identifier location) {
+        return getAncestry(bakery, location);
     }
 
     public abstract static class AbstractModelDiscovery extends Misc.HasLogger implements BakingLifecycle.ModelDiscovery {
         @Override
         public void onModelsLoaded(
                 ModelBakery bakery,
-                java.util.Set<ResourceLocation> sprites,
-                Map<ModelResourceLocation, BakingLifecycle.ModelBakingKey> replacements
+                java.util.Set<Identifier> sprites,
+                Map<BlockState, BakingLifecycle.ModelBakingKey> replacements
         ) {
-            Map<ModelResourceLocation, UnbakedModel> topLevelModels = ((ModelBakeryAccessor) bakery).betterfoliage$getTopLevelModels();
+            Map<BlockState, BlockStateModel.UnbakedRoot> topLevelModels =
+                    ((ModelBakeryAccessor) bakery).betterfoliage$getUnbakedBlockStateModels();
             for (Block block : BuiltInRegistries.BLOCK) {
                 for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                    ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
-                    UnbakedModel model = topLevelModels.get(location);
-                    if (model == null) {
+                    BlockStateModel.UnbakedRoot root = topLevelModels.get(state);
+                    if (root == null) {
                         continue;
                     }
-                    // Top-level models are not addressable by a ResourceLocation, use the id of the state definition
-                    Map<ResourceLocation, BakingLifecycle.ModelBakingKey> topLevelReplacement = new HashMap<>(1);
-                    BakingLifecycle.ModelDiscoveryContext ctx = new BakingLifecycle.ModelDiscoveryContext(
-                            bakery, state, location.id(), model, sprites, topLevelReplacement, detailLogger);
-                    try {
-                        processModel(ctx);
-                    } catch (Exception e) {
-                        logger.log(Level.WARN, "Discovery error in " + location, e);
+                    List<Variant> variants = variantsOf(root);
+                    if (variants.isEmpty()) {
+                        continue;
                     }
-                    BakingLifecycle.ModelBakingKey replacement = topLevelReplacement.get(location.id());
-                    if (replacement != null) {
-                        replacements.put(location, replacement);
+                    Map<Identifier, BakingLifecycle.ModelBakingKey> scopedReplacements = new HashMap<>();
+                    Identifier firstLocation = variants.get(0).modelLocation();
+                    for (Variant variant : variants) {
+                        BakingLifecycle.ModelDiscoveryContext ctx = new BakingLifecycle.ModelDiscoveryContext(
+                                bakery, state, variant.modelLocation(), null, sprites, scopedReplacements, detailLogger);
+                        try {
+                            processModel(ctx);
+                        } catch (Exception e) {
+                            logger.log(Level.WARN, "Discovery error in " + variant.modelLocation(), e);
+                        }
+                    }
+                    if (variants.size() == 1) {
+                        BakingLifecycle.ModelBakingKey replacement = scopedReplacements.get(firstLocation);
+                        if (replacement != null) {
+                            replacements.put(state, replacement);
+                        }
+                    } else if (!scopedReplacements.isEmpty()) {
+                        replacements.put(state, new VanillaWrappers.WeightedUnbakedKey(scopedReplacements));
+                        BakingLifecycle.ModelBakingKey first = scopedReplacements.get(firstLocation);
+                        if (first != null) {
+                            mods.betterfoliage.BetterFoliage.blockTypes.stateKeys.put(state, first);
+                        }
                     }
                 }
             }
@@ -103,23 +118,28 @@ public final class ModelDiscovery {
         }
 
         public void processContainerModel(BakingLifecycle.ModelDiscoveryContext ctx) {
-            net.minecraft.client.resources.model.UnbakedModel model = ctx.getUnbaked();
-            if (model instanceof MultiVariant) {
-                MultiVariant variantList = (MultiVariant) model;
-                Map<ResourceLocation, BakingLifecycle.ModelBakingKey> scopedReplacements = new HashMap<>();
-                for (net.minecraft.client.renderer.block.model.Variant variant : variantList.getVariants()) {
-                    processModel(ctx.copy(
-                            ctx.bakery,
-                            ctx.blockState,
-                            variant.getModelLocation(),
-                            ctx.sprites,
-                            scopedReplacements,
-                            ctx.logger
-                    ));
-                }
-                if (!scopedReplacements.isEmpty()) {
-                    ctx.addReplacement(new VanillaWrappers.WeightedUnbakedKey(scopedReplacements), false);
-                }
+        }
+    }
+
+    static List<Variant> variantsOf(BlockStateModel.UnbakedRoot root) {
+        List<Variant> result = new ArrayList<>();
+        if (root instanceof MultiPartModel.Unbaked multipart) {
+            for (MultiPartModel.Selector<BlockStateModel.Unbaked> selector :
+                    ((mods.betterfoliage.mixin.MultiPartUnbakedAccessor) multipart).betterfoliage$getSelectors()) {
+                collectVariants(selector.model(), result);
+            }
+        } else if (root instanceof BlockStateModel.SimpleCachedUnbakedRoot cached) {
+            collectVariants(((mods.betterfoliage.mixin.SimpleCachedUnbakedRootAccessor) cached).betterfoliage$getContents(), result);
+        }
+        return result;
+    }
+
+    static void collectVariants(BlockStateModel.Unbaked unbaked, List<Variant> result) {
+        if (unbaked instanceof SingleVariant.Unbaked single) {
+            result.add(single.variant());
+        } else if (unbaked instanceof WeightedVariants.Unbaked weighted) {
+            for (Weighted<BlockStateModel.Unbaked> entry : weighted.entries().unwrap()) {
+                collectVariants(entry.value(), result);
             }
         }
     }
@@ -131,14 +151,13 @@ public final class ModelDiscovery {
 
         public abstract void processModel(
                 BakingLifecycle.ModelDiscoveryContext ctx,
-                List<ResourceLocation> textureMatch
+                List<Identifier> textureMatch
         );
 
         @Override
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx) {
-            net.minecraft.client.resources.model.UnbakedModel model = ctx.getUnbaked();
+            UnbakedModel model = ctx.getUnbaked();
             if (model instanceof BlockModel) {
-                BlockModel blockModel = (BlockModel) model;
                 Class<?> matchClass = getMatchClasses().matchingClass(ctx.blockState.getBlock());
                 if (matchClass == null) {
                     return;
@@ -149,7 +168,7 @@ public final class ModelDiscovery {
                 detailLogger.log(Level.INFO, "      class " + ctx.blockState.getBlock().getClass().getName()
                         + " matches " + matchClass.getName());
 
-                List<ResourceLocation> ancestry = getAncestry(ctx.bakery, ctx.modelLocation);
+                List<Identifier> ancestry = getAncestry(ctx.bakery, ctx.modelLocation);
                 List<Matchers.ModelTextureList> matches = new ArrayList<>();
                 for (Matchers.ModelTextureList matcher : getModelTextures()) {
                     if (ancestry.contains(matcher.modelLocation)) {
@@ -159,12 +178,15 @@ public final class ModelDiscovery {
                 for (Matchers.ModelTextureList match : matches) {
                     detailLogger.log(Level.INFO, "      model " + model + " matches " + match.modelLocation);
 
-                    List<ResourceLocation> textures = new ArrayList<>();
+                    List<Identifier> textures = new ArrayList<>();
                     List<String> texDebug = new ArrayList<>();
                     boolean allValid = true;
+                    TextureSlots slots = ctx.getResolved() != null
+                            ? ctx.getResolved().getTopTextureSlots()
+                            : TextureSlots.EMPTY;
                     for (String textureName : match.textureNames) {
-                        net.minecraft.client.resources.model.Material material = blockModel.getMaterial(textureName);
-                        ResourceLocation tex = material.texture();
+                        var material = slots.getMaterial(textureName);
+                        Identifier tex = material != null ? material.texture() : MissingTextureAtlasSprite.getLocation();
                         texDebug.add(textureName + "=" + tex);
                         if (tex.equals(MissingTextureAtlasSprite.getLocation())) {
                             allValid = false;

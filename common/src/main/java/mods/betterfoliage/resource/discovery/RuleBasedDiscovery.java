@@ -6,8 +6,7 @@ import mods.betterfoliage.config.match.ParseTree;
 import mods.betterfoliage.config.match.Rules;
 import mods.betterfoliage.util.Misc;
 import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.MultiVariant;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 
 import java.util.ArrayList;
@@ -22,9 +21,7 @@ public class RuleBasedDiscovery extends ModelDiscovery.AbstractModelDiscovery {
     @Override
     public void processModel(BakingLifecycle.ModelDiscoveryContext ctx) {
         net.minecraft.client.resources.model.UnbakedModel unbaked = ctx.getUnbaked();
-        if (unbaked instanceof MultiVariant) {
-            processContainerModel(ctx);
-        } else if (unbaked instanceof BlockModel) {
+        if (unbaked instanceof BlockModel) {
             processBlockModel(ctx);
         }
     }
@@ -114,9 +111,9 @@ public class RuleBasedDiscovery extends ModelDiscovery.AbstractModelDiscovery {
     public abstract static class ParametrizedModelDiscovery extends Misc.HasLogger {
         public abstract void processModel(BakingLifecycle.ModelDiscoveryContext ctx, Map<String, String> params);
 
-        protected ResourceLocation location(Map<String, String> map, String key) {
+        protected Identifier location(Map<String, String> map, String key) {
             String raw = map.get(key);
-            ResourceLocation result = raw != null ? ResourceLocation.parse(raw) : null;
+            Identifier result = raw != null ? Identifier.parse(raw) : null;
             if (result == null) {
                 detailLogger.log(Level.WARN, "Cannot find texture parameter \"" + key + "\"");
             }

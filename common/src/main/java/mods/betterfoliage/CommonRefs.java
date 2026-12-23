@@ -11,7 +11,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
@@ -58,8 +58,8 @@ public final class CommonRefs {
             new FieldRef<>(BufferBuilder, "sVertexBuilder", SVertexBuilder.INSTANCE);
     public static final ClassRef<BlockRenderDispatcher> BlockRenderDispatcher =
             new ClassRef<>("net.minecraft.client.renderer.block.BlockRenderDispatcher");
-    public static final ClassRef<ResourceLocation> ResourceLocation =
-            new ClassRef<>("net.minecraft.resources.ResourceLocation");
+    public static final ClassRef<Identifier> Identifier =
+            new ClassRef<>("net.minecraft.resources.Identifier");
     public static final ClassRef<BakedQuad> BakedQuad =
             new ClassRef<>("net.minecraft.client.renderer.block.model.BakedQuad");
     public static final ClassRef<ModelBlockRenderer> ModelBlockRenderer =
@@ -68,9 +68,9 @@ public final class CommonRefs {
     public static final class ModelBakery extends ClassRef<net.minecraft.client.resources.model.ModelBakery> {
         public static final ModelBakery INSTANCE = new ModelBakery();
 
-        public final FieldRef<Map<ResourceLocation, UnbakedModel>> unbakedModels =
+        public final FieldRef<Map<Identifier, UnbakedModel>> unbakedModels =
                 new FieldRef<>(this, "unbakedModels", mapRefMutable());
-        public final FieldRef<Map<ResourceLocation, UnbakedModel>> topUnbakedModels =
+        public final FieldRef<Map<Identifier, UnbakedModel>> topUnbakedModels =
                 new FieldRef<>(this, "topUnbakedModels", mapRefMutable());
 
         private ModelBakery() {

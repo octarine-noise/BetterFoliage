@@ -4,7 +4,7 @@ import mods.betterfoliage.BetterFoliageMod;
 import mods.betterfoliage.model.Quads;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
 
@@ -52,12 +52,12 @@ public final class Misc {
         return self.regionMatches(ignoreCase, self.length() - suffix.length(), suffix, 0, suffix.length());
     }
 
-    public static ResourceLocation stripStart(ResourceLocation location, String str) {
-        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), stripStart(location.getPath(), str));
+    public static Identifier stripStart(Identifier location, String str) {
+        return Identifier.fromNamespaceAndPath(location.getNamespace(), stripStart(location.getPath(), str));
     }
 
-    public static ResourceLocation stripEnd(ResourceLocation location, String str) {
-        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), stripEnd(location.getPath(), str));
+    public static Identifier stripEnd(Identifier location, String str) {
+        return Identifier.fromNamespaceAndPath(location.getNamespace(), stripEnd(location.getPath(), str));
     }
 
     public static String quoted(String self) {
@@ -121,7 +121,7 @@ public final class Misc {
                 + "], HSB[" + avgColor.hue + "," + avgColor.saturation + "," + avgColor.brightness + "]");
     }
 
-    public static net.minecraft.client.resources.model.BakedModel getBlockModel(BlockState state) {
-        return Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state);
+    public static net.minecraft.client.renderer.block.model.BlockStateModel getBlockModel(BlockState state) {
+        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
     }
 }

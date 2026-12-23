@@ -10,7 +10,7 @@ import mods.betterfoliage.render.particle.FallingLeaves;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -37,8 +37,10 @@ public final class BetterFoliageMod {
     public static final Path configFile = Services.PLATFORM.getConfigDir().resolve("betterfoliage-client.toml");
     public static final PrintStream detailLogStream;
 
+    public static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath(MOD_ID, "controls"));
     public static final KeyMapping configKey = new KeyMapping(
-            "key.betterfoliage.gui", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F8, "key.categories.betterfoliage");
+            "key.betterfoliage.gui", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F8, KEY_CATEGORY);
 
     static {
         File logFile = new File("logs/betterfoliage.log");
@@ -84,7 +86,7 @@ public final class BetterFoliageMod {
 
     public static Screen createConfigScreen(Screen parent) {
         List<String> prefix = Collections.singletonList(MOD_ID);
-        ResourceLocation background = ResourceLocation.parse("minecraft:textures/block/spruce_log.png");
+        Identifier background = Identifier.parse("minecraft:textures/block/spruce_log.png");
         Runnable saveAction = () -> {
             Delegate.saveConfig(config, configFile);
             Minecraft client = Minecraft.getInstance();

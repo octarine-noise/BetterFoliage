@@ -6,7 +6,6 @@ import mods.betterfoliage.render.particle.LeafParticleRegistry.LeafParticleKey;
 import mods.betterfoliage.util.Geometry.Double3;
 import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Random;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -26,7 +25,8 @@ public final class FallingLeaves {
 
         public FallingLeafParticle(
                 ClientLevel world, BlockPos pos, LeafParticleKey leaf, int blockColor, net.minecraft.util.RandomSource random) {
-            super(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+            super(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
+                    LeafParticleRegistry.INSTANCE.get(leaf.getLeafType()).get(Random.randomI(0, 1024)));
             rotationSpeed = Random.randomF(random, (float) (Misc.PI2 / 80.0), (float) (Misc.PI2 / 50.0));
             isMirrored = Random.randomB();
             roll = Random.randomF(random, 0.0f, (float) Misc.PI2);
@@ -40,8 +40,6 @@ public final class FallingLeaves {
             } else {
                 setColor(leaf.getAvgColor(), new Color(blockColor));
             }
-            sprite = LeafParticleRegistry.INSTANCE.get(leaf.getLeafType())
-                    .get(Random.randomI(0, 1024));
         }
 
         @Override
@@ -79,10 +77,6 @@ public final class FallingLeaves {
             }
         }
 
-        @Override
-        public ParticleRenderType getRenderType() {
-            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
-        }
     }
 
     public static class LeafWindTracker {

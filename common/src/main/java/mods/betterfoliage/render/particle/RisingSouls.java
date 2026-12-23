@@ -1,6 +1,5 @@
 package mods.betterfoliage.render.particle;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import mods.betterfoliage.BetterFoliageMod;
 import mods.betterfoliage.config.MainConfig;
 import mods.betterfoliage.model.SpriteSets.SpriteDelegate;
@@ -10,11 +9,11 @@ import mods.betterfoliage.util.Geometry.Double3;
 import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
@@ -32,29 +31,30 @@ public final class RisingSouls {
 
         private static final SpriteSetDelegate HEAD_ICONS_DELEGATE = new SpriteSetDelegate(
                 Sprites.Atlas.PARTICLES,
-                new java.util.function.Function<ResourceLocation, ResourceLocation>() {
+                new java.util.function.Function<Identifier, Identifier>() {
                     @Override
-                    public ResourceLocation apply(ResourceLocation id) {
+                    public Identifier apply(Identifier id) {
                         return id;
                     }
                 },
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "particle/rising_soul_" + idx));
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "particle/rising_soul_" + idx));
 
         private static final SpriteDelegate TRACK_ICON_DELEGATE = new SpriteDelegate(
                 Sprites.Atlas.PARTICLES,
-                new java.util.function.Supplier<ResourceLocation>() {
+                new java.util.function.Supplier<Identifier>() {
                     @Override
-                    public ResourceLocation get() {
-                        return ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "particle/soul_track");
+                    public Identifier get() {
+                        return Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "particle/soul_track");
                     }
                 });
 
         public RisingSoulParticle(ClientLevel world, BlockPos pos) {
-            super(world, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+            super(world, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
+                    HEAD_ICONS_DELEGATE.get().get(Random.randomI(0, 1024)));
+            hasPhysics = false;
             initialPhase = Random.randomD(0.0, Misc.PI2);
             yd = 0.1;
             gravity = 0.0f;
-            sprite = HEAD_ICONS_DELEGATE.get().get(Random.randomI(0, 1024));
             lifetime = Mth.floor(
                     (0.6 + 0.4 * Random.randomD()) * MainConfig.Config.risingSoul.lifetime.get() * 20.0);
         }
@@ -83,14 +83,14 @@ public final class RisingSouls {
         }
 
         @Override
-        public void render(VertexConsumer vertexBuilder, Camera camera, float tickDelta) {
+        public void extract(QuadParticleRenderState state, Camera camera, float tickDelta) {
             float alpha = (float) MainConfig.Config.risingSoul.opacity.get();
             if (age > lifetime - 40) {
                 alpha *= (lifetime - age) / 40.0f;
             }
 
             renderParticleQuad(
-                    vertexBuilder, camera, tickDelta,
+                    state, camera, tickDelta,
                     currentPos, prevPos,
                     MainConfig.Config.risingSoul.headSize.get() * 0.25,
                     roll, oRoll, sprite, alpha);
@@ -109,18 +109,13 @@ public final class RisingSouls {
                     trailAlpha[0] *= decayOpacity;
                     if (idx % trailDensity == 0) {
                         renderParticleQuad(
-                                vertexBuilder, camera, tickDelta,
+                                state, camera, tickDelta,
                                 current, previous,
                                 scale[0],
                                 roll, oRoll, trackIcon, trailAlpha[0]);
                     }
                 }
             });
-        }
-
-        @Override
-        public ParticleRenderType getRenderType() {
-            return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
         }
     }
 }

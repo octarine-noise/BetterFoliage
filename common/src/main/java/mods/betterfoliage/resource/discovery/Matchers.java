@@ -5,7 +5,7 @@ import mods.betterfoliage.util.Reflection;
 import mods.betterfoliage.util.Resources;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 
 import java.io.IOException;
@@ -48,11 +48,11 @@ public final class Matchers {
     }
 
     public static class ConfigurableBlockMatcher extends Misc.HasLogger implements IBlockMatcher {
-        public final ResourceLocation location;
+        public final Identifier location;
         public final List<Class<?>> blackList = new ArrayList<>();
         public final List<Class<?>> whiteList = new ArrayList<>();
 
-        public ConfigurableBlockMatcher(ResourceLocation location) {
+        public ConfigurableBlockMatcher(Identifier location) {
             this.location = location;
         }
 
@@ -120,16 +120,16 @@ public final class Matchers {
     }
 
     public static final class ModelTextureList {
-        public final ResourceLocation modelLocation;
+        public final Identifier modelLocation;
         public final List<String> textureNames;
 
-        public ModelTextureList(ResourceLocation modelLocation, List<String> textureNames) {
+        public ModelTextureList(Identifier modelLocation, List<String> textureNames) {
             this.modelLocation = modelLocation;
             this.textureNames = textureNames;
         }
 
         public ModelTextureList(String... args) {
-            this.modelLocation = ResourceLocation.parse(args[0]);
+            this.modelLocation = Identifier.parse(args[0]);
             List<String> names = new ArrayList<>();
             for (int i = 1; i < args.length; i++) {
                 names.add(args[i]);
@@ -137,7 +137,7 @@ public final class Matchers {
             this.textureNames = names;
         }
 
-        public ModelTextureList copy(ResourceLocation modelLocation, List<String> textureNames) {
+        public ModelTextureList copy(Identifier modelLocation, List<String> textureNames) {
             return new ModelTextureList(modelLocation, textureNames);
         }
 
@@ -162,10 +162,10 @@ public final class Matchers {
     }
 
     public static class ModelTextureListConfiguration extends Misc.HasLogger {
-        public final ResourceLocation location;
+        public final Identifier location;
         public final List<ModelTextureList> modelList = new ArrayList<>();
 
-        public ModelTextureListConfiguration(ResourceLocation location) {
+        public ModelTextureListConfiguration(Identifier location) {
             this.location = location;
         }
 
@@ -184,7 +184,7 @@ public final class Matchers {
                         for (int i = 1; i < elements.length; i++) {
                             textureNames.add(elements[i]);
                         }
-                        modelList.add(new ModelTextureList(ResourceLocation.parse(elements[0]), textureNames));
+                        modelList.add(new ModelTextureList(Identifier.parse(elements[0]), textureNames));
                     }
                 }
             } catch (IOException e) {

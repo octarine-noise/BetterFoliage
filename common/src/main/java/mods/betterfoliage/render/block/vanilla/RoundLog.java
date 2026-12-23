@@ -18,7 +18,7 @@ import mods.betterfoliage.util.Sprites;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.apache.logging.log4j.Level;
 
@@ -31,9 +31,9 @@ public final class RoundLog {
     }
 
     public interface RoundLogKey extends ColumnBlockKey, BakingLifecycle.ModelBakingKey {
-        ResourceLocation getBarkSprite();
+        Identifier getBarkSprite();
 
-        ResourceLocation getEndSprite();
+        Identifier getEndSprite();
     }
 
     public static final class RoundLogOverlayLayer extends ColumnRenderLayer {
@@ -70,11 +70,11 @@ public final class RoundLog {
 
         @Override
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx, Map<String, String> params) {
-            ResourceLocation barkSprite = location(params, "texture-side");
+            Identifier barkSprite = location(params, "texture-side");
             if (barkSprite == null) {
                 return;
             }
-            ResourceLocation endSprite = location(params, "texture-end");
+            Identifier endSprite = location(params, "texture-end");
             if (endSprite == null) {
                 return;
             }
@@ -115,10 +115,10 @@ public final class RoundLog {
 
     public static final class StandardRoundLogKey extends HalfBaked.HalfBakedWrapperKey implements RoundLogKey {
         public final Direction.Axis axis;
-        public final ResourceLocation barkSprite;
-        public final ResourceLocation endSprite;
+        public final Identifier barkSprite;
+        public final Identifier endSprite;
 
-        public StandardRoundLogKey(Direction.Axis axis, ResourceLocation barkSprite, ResourceLocation endSprite) {
+        public StandardRoundLogKey(Direction.Axis axis, Identifier barkSprite, Identifier endSprite) {
             this.axis = axis;
             this.barkSprite = barkSprite;
             this.endSprite = endSprite;
@@ -130,16 +130,16 @@ public final class RoundLog {
         }
 
         @Override
-        public ResourceLocation getBarkSprite() {
+        public Identifier getBarkSprite() {
             return barkSprite;
         }
 
         @Override
-        public ResourceLocation getEndSprite() {
+        public Identifier getEndSprite() {
             return endSprite;
         }
 
-        public StandardRoundLogKey copy(Direction.Axis axis, ResourceLocation barkSprite, ResourceLocation endSprite) {
+        public StandardRoundLogKey copy(Direction.Axis axis, Identifier barkSprite, Identifier endSprite) {
             return new StandardRoundLogKey(axis, barkSprite, endSprite);
         }
 

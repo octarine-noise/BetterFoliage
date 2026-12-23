@@ -2,24 +2,22 @@ package mods.betterfoliage.mixin;
 
 import mods.betterfoliage.BetterFoliageMod;
 import mods.betterfoliage.event.ModelBakeEvent;
-import mods.betterfoliage.resource.discovery.BakingLifecycle;
 import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.SpriteGetter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 @Mixin(ModelBakery.class)
 abstract public class MixinModelBakery {
 
-    /** All block state definitions and their models are loaded, the textures are not stitched yet */
-    @Inject(method = "<init>", at = @At("TAIL"))
-    void onModelsLoaded(CallbackInfo ci) {
-        BetterFoliageMod.bus.post(new BakingLifecycle.ModelDefinitionsLoadedEvent((ModelBakery) (Object) this));
-    }
-
-    @Inject(method = "bakeModels", at = @At("TAIL"))
-    void onModelsBaked(ModelBakery.TextureGetter textureGetter, CallbackInfo ci) {
-        BetterFoliageMod.bus.post(new ModelBakeEvent((ModelBakery) (Object) this));
+    @Inject(method = "bakeModels", at = @At("RETURN"))
+    void onModelsBaked(SpriteGetter sprites, Executor executor, CallbackInfoReturnable<CompletableFuture<ModelBakery.BakingResult>> cir) {
+        cir.getReturnValue().thenRun(() ->
+                BetterFoliageMod.bus.post(new ModelBakeEvent((ModelBakery) (Object) this)));
     }
 }

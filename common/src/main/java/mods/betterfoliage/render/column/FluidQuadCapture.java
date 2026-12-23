@@ -86,6 +86,11 @@ final class FluidQuadCapture implements VertexConsumer {
         return this;
     }
 
+    @Override
+    public VertexConsumer setLineWidth(float width) {
+        return this;
+    }
+
     /**
      * The world as if the block and everything around it at this height and below was one pool of the fluid, so that
      * only the surface is drawn.
@@ -138,8 +143,8 @@ final class FluidQuadCapture implements VertexConsumer {
         }
 
         @Override
-        public int getMinBuildHeight() {
-            return world.getMinBuildHeight();
+        public int getMinY() {
+            return world.getMinY();
         }
     }
 }

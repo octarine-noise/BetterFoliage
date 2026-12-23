@@ -21,9 +21,9 @@ import mods.betterfoliage.util.Caching;
 import mods.betterfoliage.util.Collections;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.util.List;
@@ -43,7 +43,7 @@ public final class Mycelium {
 
         @Override
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx, Map<String, String> params) {
-            ResourceLocation texture = location(params, "texture");
+            Identifier texture = location(params, "texture");
             if (texture == null) {
                 return;
             }
@@ -68,17 +68,17 @@ public final class Mycelium {
     }
 
     public static final class StandardMyceliumKey extends HalfBaked.HalfBakedWrapperKey {
-        public final ResourceLocation sprite;
+        public final Identifier sprite;
         public final int tintIndex;
         public final Quads.Color avgColor;
 
-        public StandardMyceliumKey(ResourceLocation sprite, int tintIndex, Quads.Color avgColor) {
+        public StandardMyceliumKey(Identifier sprite, int tintIndex, Quads.Color avgColor) {
             this.sprite = sprite;
             this.tintIndex = tintIndex;
             this.avgColor = avgColor;
         }
 
-        public StandardMyceliumKey copy(ResourceLocation sprite, int tintIndex, Quads.Color avgColor) {
+        public StandardMyceliumKey copy(Identifier sprite, int tintIndex, Quads.Color avgColor) {
             return new StandardMyceliumKey(sprite, tintIndex, avgColor);
         }
 
@@ -120,7 +120,7 @@ public final class Mycelium {
         }
 
         @Override
-        public boolean canRenderInLayer(RenderType layer) {
+        public boolean canRenderInLayer(ChunkSectionLayer layer) {
             return tuftIndex != null && layer == Layers.tufts;
         }
     }
@@ -149,7 +149,7 @@ public final class Mycelium {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, RenderType layer) {
+        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
             super.renderLayer(ctx, data, layer);
             if (data instanceof MyceliumRenderData) {
                 MyceliumRenderData renderData = (MyceliumRenderData) data;
@@ -162,7 +162,7 @@ public final class Mycelium {
 
         private static final SpriteSetDelegate myceliumTuftSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_mycel_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_mycel_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<TuftMeshes.TuftShapeKey[]> myceliumTuftShapes =

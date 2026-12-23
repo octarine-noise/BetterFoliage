@@ -4,7 +4,7 @@ import mods.betterfoliage.util.Gui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -288,7 +288,7 @@ public final class Delegate {
             DelegatingConfigGroup group,
             Screen parent,
             List<String> prefix,
-            ResourceLocation background,
+            Identifier background,
             Runnable saveAction
     ) {
         List<String> titlePath = new ArrayList<>(prefix);

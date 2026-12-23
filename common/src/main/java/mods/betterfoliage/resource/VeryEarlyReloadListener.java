@@ -1,6 +1,5 @@
 package mods.betterfoliage.resource;
 
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.ResourceManager;
 
@@ -15,15 +14,13 @@ public interface VeryEarlyReloadListener extends PreparableReloadListener {
 
     @Override
     default CompletableFuture<Void> reload(
-            PreparationBarrier stage,
-            ResourceManager resourceManager,
-            ProfilerFiller preparationsProfiler,
-            ProfilerFiller reloadProfiler,
-            Executor backgroundExecutor,
-            Executor gameExecutor
+            SharedState currentReload,
+            Executor taskExecutor,
+            PreparationBarrier preparationBarrier,
+            Executor reloadExecutor
     ) {
-        onReloadStarted(resourceManager);
-        return stage.wait(null);
+        onReloadStarted(currentReload.resourceManager());
+        return preparationBarrier.wait(null);
     }
 
     default void onReloadStarted(ResourceManager resourceManager) {}

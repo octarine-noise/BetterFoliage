@@ -27,7 +27,7 @@ SPECIAL_TOKEN : { <lineComment: "//" (~["\n","\r"])* ("\n"|"\r"|"\r\n")> }
 // Lexical state for string literal in quotes
 SPECIAL_TOKEN : { < quoteStart : "\"" > : withinQuotes }
 <withinQuotes> SPECIAL_TOKEN : { < quoteEnd : "\"" > : DEFAULT }
-<withinQuotes> TOKEN : { < stringLiteral : (["a"-"z"] | ["0"-"9"] | "/" | "." | "_" | "-" | ":" )* > }
+<withinQuotes> TOKEN : { < stringLiteral : (["a"-"z"] | ["A"-"Z"] | ["0"-"9"] | "/" | "." | "_" | "-" | ":" )* > }
 
 // Symbol tokens
 TOKEN : {

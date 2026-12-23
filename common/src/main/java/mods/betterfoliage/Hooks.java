@@ -71,7 +71,7 @@ public final class Hooks {
                 && BetterFoliage.blockTypes.hasTyped(state, RoundLog.RoundLogKey.class)) {
             return Shapes.empty();
         }
-        return state.getFaceOcclusionShape(reader, pos, dir);
+        return state.getFaceOcclusionShape(dir);
     }
 
     public static boolean isRoundLogNeighbor(BlockGetter world, BlockPos pos, Direction face) {
@@ -132,13 +132,13 @@ public final class Hooks {
         }
     }
 
-    public static boolean isSolidRenderForLighting(BlockState state, BlockGetter world, BlockPos pos) {
+    public static boolean isSolidRenderForLighting(BlockState state) {
         if (MainConfig.Config.enabled.get()
                 && MainConfig.Config.roundLogs.enabled.get()
                 && BetterFoliage.blockTypes.hasTyped(state, RoundLog.RoundLogKey.class)) {
             return false;
         }
-        return state.isSolidRender(world, pos);
+        return state.isSolidRender();
     }
 
     public static boolean shouldForceSideRenderOF(BlockState state, BlockGetter world, BlockPos pos, Direction face) {
@@ -152,8 +152,8 @@ public final class Hooks {
             BlockState state,
             RandomSource random
     ) {
-        net.minecraft.client.resources.model.BakedModel bakedModel =
-                Minecraft.getInstance().getBlockRenderer().getBlockModelShaper().getBlockModel(state);
+        net.minecraft.client.renderer.block.model.BlockStateModel bakedModel =
+                Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
         if (!(bakedModel instanceof SpecialRenderModel)) {
             return null;
         }

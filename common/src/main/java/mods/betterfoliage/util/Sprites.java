@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
 
@@ -25,34 +25,34 @@ public final class Sprites {
         BLOCKS(TextureAtlas.LOCATION_BLOCKS),
         PARTICLES(TextureAtlas.LOCATION_PARTICLES);
 
-        public final ResourceLocation resourceId;
+        public final Identifier resourceId;
 
-        Atlas(ResourceLocation resourceId) {
+        Atlas(Identifier resourceId) {
             this.resourceId = resourceId;
         }
 
-        public ResourceLocation file(ResourceLocation resource) {
-            return ResourceLocation.fromNamespaceAndPath(resource.getNamespace(), "textures/" + resource.getPath() + ".png");
+        public Identifier file(Identifier resource) {
+            return Identifier.fromNamespaceAndPath(resource.getNamespace(), "textures/" + resource.getPath() + ".png");
         }
 
         private TextureAtlas atlas() {
             return (TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(resourceId);
         }
 
-        public TextureAtlasSprite get(ResourceLocation location) {
+        public TextureAtlasSprite get(Identifier location) {
             return atlas().getSprite(location);
         }
     }
 
-    public static TextureAtlasSprite get(TextureAtlas atlas, ResourceLocation res) {
+    public static TextureAtlasSprite get(TextureAtlas atlas, Identifier res) {
         return atlas.getSprite(res);
     }
 
     public static TextureAtlasSprite get(TextureAtlas atlas, String name) {
-        return get(atlas, ResourceLocation.parse(name));
+        return get(atlas, Identifier.parse(name));
     }
 
-    public static BufferedImage loadSprite(ResourceManager manager, ResourceLocation id) throws IOException {
+    public static BufferedImage loadSprite(ResourceManager manager, Identifier id) throws IOException {
         Resource resource = Resources.get(manager, id);
         if (resource == null) {
             throw new IOException("Cannot load resource " + id);
@@ -93,7 +93,7 @@ public final class Sprites {
         NativeImage image = ((SpriteContentsAccessor) sprite.contents()).betterfoliage$getOriginalImage();
         for (int x = 0; x < sprite.contents().width(); x++) {
             for (int y = 0; y < sprite.contents().height(); y++) {
-                int pixel = image.getPixelRGBA(x, y);
+                int pixel = net.minecraft.util.ARGB.toABGR(image.getPixel(x, y));
                 int alpha = (pixel >>> 24) & 255;
                 Quads.HSB hsb = Quads.HSB.fromColorRGBA(pixel);
                 if (alpha == 255) {
@@ -109,7 +109,7 @@ public final class Sprites {
         return new Quads.HSB(avgHue, sumSaturation / numOpaque, sumBrightness / numOpaque);
     }
 
-    public static Quads.HSB averageHSB(ResourceLocation location) throws IOException {
+    public static Quads.HSB averageHSB(Identifier location) throws IOException {
         BufferedImage image = loadSprite(Resources.resourceManager(), location);
         int numOpaque = 0;
         double sumHueX = 0.0;

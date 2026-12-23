@@ -32,8 +32,6 @@ dependencies {
 
     // Sodium has the same classes on both loaders, the NeoForge build is used because it has Mojang mappings
     compileOnly("net.caffeinemc:sodium-neoforge-mod:${sodium_version}") { transitive = false }
-    compileOnly("org.sinytra.forgified-fabric-api:fabric-renderer-api-v1:${forgified_fabric_renderer_api_version}") { transitive = false }
-    compileOnly("org.sinytra.forgified-fabric-api:fabric-api-base:${forgified_fabric_api_base_version}") { transitive = false }
 
     javacc 'net.java.dev.javacc:javacc:7.0.10'
 }

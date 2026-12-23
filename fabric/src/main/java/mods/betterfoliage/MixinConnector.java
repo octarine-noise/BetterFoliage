@@ -34,7 +34,7 @@ public class MixinConnector implements IMixinConfigPlugin {
         if (simpleName.startsWith("MixinIndigo")) {
             return indigo;
         }
-        if (simpleName.startsWith("MixinChunkRebuildTask")) {
+        if (simpleName.startsWith("MixinChunkRebuildTask") || simpleName.equals("MixinBlockRenderDispatcher")) {
             return !sodium;
         }
         return true;

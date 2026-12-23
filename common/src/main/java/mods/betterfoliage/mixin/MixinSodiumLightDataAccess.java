@@ -4,17 +4,12 @@ import mods.betterfoliage.Hooks;
 import net.caffeinemc.mods.sodium.client.model.light.data.LightDataAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-/**
- * Round log positions get the light of their surroundings, so the neighboring faces seen through the rounded
- * corners are not rendered pitch black.
- */
 @Mixin(LightDataAccess.class)
 public abstract class MixinSodiumLightDataAccess {
 
@@ -23,12 +18,12 @@ public abstract class MixinSodiumLightDataAccess {
             remap = false,
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/state/BlockState;isSolidRender(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)Z",
+                    target = "Lnet/minecraft/world/level/block/state/BlockState;isSolidRender()Z",
                     remap = true
             )
     )
-    private boolean betterfoliage$isSolidRender(BlockState state, BlockGetter world, BlockPos pos) {
-        return Hooks.isSolidRenderForLighting(state, world, pos);
+    private boolean betterfoliage$isSolidRender(BlockState state) {
+        return Hooks.isSolidRenderForLighting(state);
     }
 
     @Redirect(

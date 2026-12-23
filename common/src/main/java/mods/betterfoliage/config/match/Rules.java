@@ -6,7 +6,7 @@ import mods.betterfoliage.util.Misc;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import mods.betterfoliage.mixin.BlockModelAccessor;
 import net.minecraft.core.registries.BuiltInRegistries;
 
@@ -28,10 +28,10 @@ public final class Rules {
                 (c1, c2) -> c2.isAssignableFrom(c1)
         );
 
-        private static final Match.MComparison<ResourceLocation, Collections.Pair<String, String>> blockNameExact =
+        private static final Match.MComparison<Identifier, Collections.Pair<String, String>> blockNameExact =
                 Match.MComparison.of(EXACT_MATCH, MatchRules::locationMatches);
 
-        private static final Match.MComparison<ResourceLocation, Collections.Pair<String, String>> blockNameContains =
+        private static final Match.MComparison<Identifier, Collections.Pair<String, String>> blockNameContains =
                 Match.MComparison.of(CONTAINS, MatchRules::locationContains);
 
         private MatchRules() {
@@ -118,14 +118,14 @@ public final class Rules {
                 target = Match.mapNotNull(
                         Match.mapValue(
                                 Match.asEither((ParseTree.Node.Value.ClassOf) value),
-                                ResourceLocation::parse
+                                Identifier::parse
                         ),
                         loc -> {
                             // The registry returns air for unknown names, which would match every block of class AirBlock
                             if (!BuiltInRegistries.BLOCK.containsKey(loc)) {
                                 return null;
                             }
-                            net.minecraft.world.level.block.Block block = BuiltInRegistries.BLOCK.get(loc);
+                            net.minecraft.world.level.block.Block block = BuiltInRegistries.BLOCK.getValue(loc);
                             return block != null ? block.getClass() : null;
                         },
                         m -> "missing block " + Misc.quoted(m.value.toString()),
@@ -152,7 +152,7 @@ public final class Rules {
                 ParseTree.Node.MatchValueList node,
                 ParseTree.Node.Value value
         ) {
-            Match.Either<Match.MValue<Boolean>, Match.MValue<ResourceLocation>> blockName = Match.mapNotNull(
+            Match.Either<Match.MValue<Boolean>, Match.MValue<Identifier>> blockName = Match.mapNotNull(
                     Match.MValue.right(
                             ctx.discovery.blockState.getBlock(),
                             "",
@@ -197,7 +197,7 @@ public final class Rules {
                 BlockModel blockModel = (BlockModel) unbaked;
                 model = Match.MValue.right(
                         blockModel,
-                        "model " + Misc.quoted(blockModel.name),
+                        "model " + Misc.quoted(String.valueOf(ctx.discovery.modelLocation)),
                         node.configSource
                 );
             } else {
@@ -218,18 +218,19 @@ public final class Rules {
                 target = Match.invalidTypeFor(value, "model");
             }
 
-            Match.Either<Match.MValue<Boolean>, Match.MValue<List<BlockModel>>> models;
+            Match.Either<Match.MValue<Boolean>, Match.MValue<List<Identifier>>> models;
             if (node.matchMethod == EXTENDS) {
-                models = Match.mapValue(model, bm -> ancestors(ctx.discovery.loadHierarchy(bm)));
+                models = Match.mapValue(model, bm -> mods.betterfoliage.resource.discovery.ModelDiscovery.getAncestry(
+                        ctx.discovery.bakery, ctx.discovery.modelLocation));
             } else {
                 models = Match.mapValue(model, bm -> {
-                    List<BlockModel> single = new ArrayList<>();
-                    single.add(bm);
+                    List<Identifier> single = new ArrayList<>();
+                    single.add(ctx.discovery.modelLocation);
                     return single;
                 });
             }
 
-            Match.MComparison<List<BlockModel>, Collections.Pair<String, String>> comparison;
+            Match.MComparison<List<Identifier>, Collections.Pair<String, String>> comparison;
             if (node.matchMethod == EXACT_MATCH || node.matchMethod == EXTENDS) {
                 comparison = anyModel(node.matchMethod, MatchRules::locationMatches);
             } else {
@@ -279,8 +280,8 @@ public final class Rules {
                     BlockModel model = (BlockModel) modelRaw;
                     target = Match.map(
                             Match.asEither((ParseTree.Node.Value.Texture) nodeValue),
-                            spriteName -> model.getMaterial(spriteName).texture().toString(),
-                            (m, r) -> "texture \"" + m.value + "\" = \"" + r + "\" of model " + model.name
+                            spriteName -> textureOf(ctx, spriteName),
+                            (m, r) -> "texture \"" + m.value + "\" = \"" + r + "\" of model " + ctx.discovery.modelLocation
                     );
                 } else {
                     target = Match.error(
@@ -296,7 +297,7 @@ public final class Rules {
                             Match.mapNotNull(
                                     Match.asEither((ParseTree.Node.Value.Tint) nodeValue),
                                     spriteName -> {
-                                        Integer tint = tintOf(model, spriteName);
+                                        Integer tint = tintOf(ctx, model, spriteName);
                                         return tint != null ? tint.toString() : null;
                                     },
                                     m -> "tint index -1 for unused sprite " + m.value,
@@ -326,13 +327,13 @@ public final class Rules {
             );
         }
 
-        private static Match.MComparison<List<BlockModel>, Collections.Pair<String, String>> anyModel(
+        private static Match.MComparison<List<Identifier>, Collections.Pair<String, String>> anyModel(
                 Match.MatchMethod matchMethod,
-                java.util.function.BiFunction<ResourceLocation, Collections.Pair<String, String>, Boolean> func
+                java.util.function.BiFunction<Identifier, Collections.Pair<String, String>, Boolean> func
         ) {
             return Match.MComparison.of(matchMethod, (models, partial) -> {
-                for (BlockModel model : models) {
-                    if (func.apply(ResourceLocation.parse(model.name), partial)) {
+                for (Identifier loc : models) {
+                    if (func.apply(loc, partial)) {
                         return true;
                     }
                 }
@@ -340,19 +341,19 @@ public final class Rules {
             });
         }
 
-        public static boolean locationMatches(ResourceLocation loc, Collections.Pair<String, String> partial) {
+        public static boolean locationMatches(Identifier loc, Collections.Pair<String, String> partial) {
             return (partial.first == null || loc.getNamespace().equals(partial.first))
                     && loc.getPath().equals(partial.second);
         }
 
-        public static boolean locationContains(ResourceLocation loc, Collections.Pair<String, String> partial) {
+        public static boolean locationContains(Identifier loc, Collections.Pair<String, String> partial) {
             return (partial.first == null || loc.getNamespace().contains(partial.first))
                     && loc.getPath().contains(partial.second);
         }
 
         public static Collections.Pair<String, String> splitLocation(String str) {
             if (str.contains(":")) {
-                ResourceLocation loc = ResourceLocation.parse(str);
+                Identifier loc = Identifier.parse(str);
                 return Collections.Pair.of(loc.getNamespace(), loc.getPath());
             }
             return Collections.Pair.of(null, str);
@@ -362,29 +363,35 @@ public final class Rules {
             return Misc.quoted(mValue.description);
         }
 
-        public static List<BlockModel> ancestors(BlockModel model) {
-            BlockModel parent = ((BlockModelAccessor) model).betterfoliage$getParent();
-            if (parent == null) {
-                List<BlockModel> list = new ArrayList<>();
-                list.add(model);
-                return list;
+        private static String textureOf(RuleProcessingContext ctx, String spriteName) {
+            if (ctx.discovery.getResolved() == null) {
+                return "";
             }
-            List<BlockModel> parentAncestors = ancestors(parent);
-            parentAncestors.add(model);
-            return parentAncestors;
+            var material = ctx.discovery.getResolved().getTopTextureSlots().getMaterial(spriteName);
+            return material != null ? material.texture().toString() : "";
         }
 
-        public static Integer tintOf(BlockModel model, String spriteName) {
-            return Collections.findFirst(model.getElements(), element -> Collections.findFirst(
-                    element.faces.entrySet(),
-                    entry -> {
-                        BlockElementFace face = entry.getValue();
-                        if (("#" + spriteName).equals(face.texture())) {
-                            return face.tintIndex();
-                        }
-                        return null;
+        public static Integer tintOf(RuleProcessingContext ctx, BlockModel model, String spriteName) {
+            net.minecraft.client.resources.model.ResolvedModel resolved = ctx.discovery.getResolved();
+            while (resolved != null) {
+                if (resolved.getTopGeometry() instanceof net.minecraft.client.renderer.block.model.SimpleUnbakedGeometry geometry) {
+                    Integer tint = Collections.findFirst(geometry.elements(), element -> Collections.findFirst(
+                            element.faces().entrySet(),
+                            entry -> {
+                                BlockElementFace face = entry.getValue();
+                                if (("#" + spriteName).equals(face.texture())) {
+                                    return face.tintIndex();
+                                }
+                                return null;
+                            }
+                    ));
+                    if (tint != null) {
+                        return tint;
                     }
-            ));
+                }
+                resolved = resolved.parent();
+            }
+            return null;
         }
     }
 }

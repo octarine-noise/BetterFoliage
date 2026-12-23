@@ -10,7 +10,7 @@ import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites.Atlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.lang.Math;
 import java.util.ArrayList;
@@ -124,7 +124,7 @@ public final class TuftMeshes {
         return result;
     }
 
-    public static List<HalfBakedQuad> fullCubeTextured(ResourceLocation spriteLocation, int tintIndex, boolean scrambleUV) {
+    public static List<HalfBakedQuad> fullCubeTextured(Identifier spriteLocation, int tintIndex, boolean scrambleUV) {
         TextureAtlasSprite sprite = Atlas.BLOCKS.get(spriteLocation);
         List<HalfBakedQuad> result = new ArrayList<>();
         for (Direction direction : Geometry.allDirections) {
@@ -138,7 +138,7 @@ public final class TuftMeshes {
         return result;
     }
 
-    public static List<HalfBakedQuad> fullCubeTextured(ResourceLocation spriteLocation, int tintIndex) {
+    public static List<HalfBakedQuad> fullCubeTextured(Identifier spriteLocation, int tintIndex) {
         return fullCubeTextured(spriteLocation, tintIndex, true);
     }
 
@@ -197,7 +197,7 @@ public final class TuftMeshes {
             Color color,
             int tint,
             boolean scrambleUV,
-            IntFunction<ResourceLocation> spriteGetter
+            IntFunction<Identifier> spriteGetter
     ) {
         List<List<HalfBakedQuad>> baked = new ArrayList<>();
         int idx = 0;

@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
@@ -30,10 +30,11 @@ public class ConfigScreen extends Screen {
 
     private static final int ROW_HEIGHT = 24;
     private static final int INDENT = 14;
-    private static final int ERROR_COLOR = 0xFF5555;
+    // Text colours need an alpha byte, without it the text is invisible
+    private static final int ERROR_COLOR = 0xFFFF5555;
 
     private final Screen parent;
-    private final ResourceLocation background;
+    private final Identifier background;
     private final Runnable saveAction;
     private final List<Row> rootRows;
 
@@ -42,7 +43,7 @@ public class ConfigScreen extends Screen {
     private Button saveButton;
     private List<FormattedCharSequence> pendingTooltip;
 
-    public ConfigScreen(Screen parent, Component title, ResourceLocation background, List<Row> rootRows, Runnable saveAction) {
+    public ConfigScreen(Screen parent, Component title, Identifier background, List<Row> rootRows, Runnable saveAction) {
         super(title);
         this.parent = parent;
         this.background = background;
@@ -70,7 +71,7 @@ public class ConfigScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         pendingTooltip = null;
-        list.render(graphics, mouseX, mouseY, partialTicks);
+        list.renderWidget(graphics, mouseX, mouseY, partialTicks);
 
         renderTiled(graphics, background, 0, 0, width, list.listTop(), 64, 0.0f);
         renderTiled(graphics, background, 0, list.listBottom(), width, height, 64, 0.0f);
@@ -99,7 +100,7 @@ public class ConfigScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTicks);
 
         if (pendingTooltip != null) {
-            graphics.renderTooltip(font, pendingTooltip, mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, pendingTooltip, mouseX, mouseY);
         }
     }
 
@@ -175,11 +176,9 @@ public class ConfigScreen extends Screen {
         pendingTooltip = result;
     }
 
-    private static void renderTiled(GuiGraphics graphics, ResourceLocation texture, int x0, int y0, int x1, int y1, int shade, float vOffset) {
-        float color = shade / 255.0f;
-        graphics.setColor(color, color, color, 1.0f);
-        graphics.blit(texture, x0, y0, (float) x0, y0 + vOffset, x1 - x0, y1 - y0, 32, 32);
-        graphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
+    private static void renderTiled(GuiGraphics graphics, Identifier texture, int x0, int y0, int x1, int y1, int shade, float vOffset) {
+        int tint = 0xFF000000 | (shade << 16) | (shade << 8) | shade;
+        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x0, y0, (float) x0, y0 + vOffset, x1 - x0, y1 - y0, 32, 32, tint);
     }
 
     private static Font font() {
@@ -199,7 +198,7 @@ public class ConfigScreen extends Screen {
         }
 
         void refresh() {
-            double scroll = getScrollAmount();
+            double scroll = scrollAmount();
             List<Row> visible = new ArrayList<>();
             for (Row row : rootRows) {
                 row.collect(visible, false);
@@ -222,13 +221,13 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        protected int getScrollbarPosition() {
+        protected int scrollBarX() {
             return getX() + width - 36;
         }
 
         @Override
         protected void renderListBackground(GuiGraphics graphics) {
-            renderTiled(graphics, background, getX(), getY(), getRight(), getBottom(), 32, (float) getScrollAmount());
+            renderTiled(graphics, background, getX(), getY(), getRight(), getBottom(), 32, (float) scrollAmount());
         }
 
         @Override
@@ -236,10 +235,12 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (button == 0 && isMouseOver(mouseX, mouseY)) {
-                for (int i = 0; i < getItemCount(); i++) {
-                    Row row = getEntry(i);
+        public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+            double mouseX = event.x();
+            double mouseY = event.y();
+            if (event.button() == 0 && isMouseOver(mouseX, mouseY)) {
+                for (int i = 0; i < children().size(); i++) {
+                    Row row = children().get(i);
                     if (!(row instanceof CategoryRow)) continue;
                     int top = getRowTop(i);
                     int labelLeft = getRowLeft() + row.depth * INDENT - 19;
@@ -251,7 +252,7 @@ public class ConfigScreen extends Screen {
                     }
                 }
             }
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(event, doubleClick);
         }
     }
 
@@ -298,12 +299,14 @@ public class ConfigScreen extends Screen {
         }
 
         protected int preferredTextColor() {
-            return getError().isPresent() ? ERROR_COLOR : 0xFFFFFF;
+            return getError().isPresent() ? ERROR_COLOR : 0xFFFFFFFF;
         }
 
         @Override
-        public final void render(GuiGraphics graphics, int index, int top, int left, int width, int height,
-                                 int mouseX, int mouseY, boolean hovered, float partialTicks) {
+        public final void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+            int top = getY();
+            int left = getX();
+            int width = getWidth();
             int x = left + depth * INDENT;
             int entryWidth = width - depth * INDENT;
             renderRow(graphics, top, x, entryWidth, mouseX, mouseY, partialTicks);
@@ -553,7 +556,7 @@ public class ConfigScreen extends Screen {
             resetButton.setX(x + entryWidth - resetButton.getWidth());
             textField.setX(x + entryWidth - 148);
             textField.setWidth(148 - resetButton.getWidth() - 4);
-            textField.setTextColor(getError().isPresent() ? ERROR_COLOR : 0xE0E0E0);
+            textField.setTextColor(getError().isPresent() ? ERROR_COLOR : 0xFFE0E0E0);
             if (screen.list.getFocused() != this || getFocused() != textField) {
                 textField.setFocused(false);
             }

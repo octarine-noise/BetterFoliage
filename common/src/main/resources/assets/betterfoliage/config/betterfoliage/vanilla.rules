@@ -1,5 +1,6 @@
 // Leaves
 match block.class.extends(classOf("minecraft:oak_leaves")) setParam("type", "leaf") end
+match block.class.extends("net.minecraft.world.level.block.LeavesBlock") setParam("type", "leaf") end
 
 match isParam("type", "leaf")
 model.extends("minecraft:block/leaves", "minecraft:block/cube_all")

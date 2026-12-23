@@ -8,7 +8,7 @@ import mods.betterfoliage.util.Geometry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +28,7 @@ public final class ColumnFluid implements SpecialRenderData {
 
     /** Source state of the fluid next to a corner, and the height of its surface */
     private record Surface(FluidState fluid, float height) {
-        RenderType layer() {
+        ChunkSectionLayer layer() {
             return ItemBlockRenderTypes.getRenderLayer(fluid);
         }
     }
@@ -75,7 +75,7 @@ public final class ColumnFluid implements SpecialRenderData {
     }
 
     @Override
-    public boolean canRenderInLayer(RenderType layer) {
+    public boolean canRenderInLayer(ChunkSectionLayer layer) {
         for (Surface corner : corners) {
             if (corner != null && corner.layer() == layer) return true;
         }
@@ -83,7 +83,7 @@ public final class ColumnFluid implements SpecialRenderData {
     }
 
     /** Render the corners with fluids belonging to this layer. Lava is in the same layer as the log itself. */
-    public void render(RenderCtxVanilla ctx, RenderType layer) {
+    public void render(RenderCtxVanilla ctx, ChunkSectionLayer layer) {
         FluidState lastFluid = null;
         List<FluidQuadCapture.Vertex> surface = null;
         int light = -1;

@@ -133,9 +133,9 @@ public final class Geometry {
 
     public static Double3 times(Direction direction, double scale) {
         return new Double3(
-                direction.getNormal().getX() * scale,
-                direction.getNormal().getY() * scale,
-                direction.getNormal().getZ() * scale
+                direction.getUnitVec3i().getX() * scale,
+                direction.getUnitVec3i().getY() * scale,
+                direction.getUnitVec3i().getZ() * scale
         );
     }
 
@@ -195,7 +195,7 @@ public final class Geometry {
         }
 
         public Double3(Direction dir) {
-            this(dir.getNormal().getX(), dir.getNormal().getY(), dir.getNormal().getZ());
+            this(dir.getUnitVec3i().getX(), dir.getUnitVec3i().getY(), dir.getUnitVec3i().getZ());
         }
 
         public static Double3 zero() {
@@ -385,14 +385,14 @@ public final class Geometry {
         }
 
         public Int3(Direction dir) {
-            this(dir.getNormal().getX(), dir.getNormal().getY(), dir.getNormal().getZ());
+            this(dir.getUnitVec3i().getX(), dir.getUnitVec3i().getY(), dir.getUnitVec3i().getZ());
         }
 
         public Int3(Collections.Pair<Integer, Direction> offset) {
             this(
-                    offset.first * offset.second.getNormal().getX(),
-                    offset.first * offset.second.getNormal().getY(),
-                    offset.first * offset.second.getNormal().getZ()
+                    offset.first * offset.second.getUnitVec3i().getX(),
+                    offset.first * offset.second.getUnitVec3i().getY(),
+                    offset.first * offset.second.getUnitVec3i().getZ()
             );
         }
 
@@ -404,9 +404,9 @@ public final class Geometry {
 
         public Int3 plus(Collections.Pair<Integer, Direction> other) {
             return new Int3(
-                    x + other.first * other.second.getNormal().getX(),
-                    y + other.first * other.second.getNormal().getY(),
-                    z + other.first * other.second.getNormal().getZ()
+                    x + other.first * other.second.getUnitVec3i().getX(),
+                    y + other.first * other.second.getUnitVec3i().getY(),
+                    z + other.first * other.second.getUnitVec3i().getZ()
             );
         }
 

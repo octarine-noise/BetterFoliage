@@ -1,21 +1,21 @@
 package mods.betterfoliage.mixin;
 
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
-import org.spongepowered.asm.mixin.gen.Invoker;
 
 import java.util.Map;
 
 @Mixin(ModelBakery.class)
 public interface ModelBakeryAccessor {
 
-    @Invoker("getModel")
-    UnbakedModel betterfoliage$getModel(ResourceLocation location);
+    @Accessor("resolvedModels")
+    Map<Identifier, ResolvedModel> betterfoliage$getResolvedModels();
 
-    @Accessor("topLevelModels")
-    Map<ModelResourceLocation, UnbakedModel> betterfoliage$getTopLevelModels();
+    @Accessor("unbakedBlockStateModels")
+    Map<BlockState, BlockStateModel.UnbakedRoot> betterfoliage$getUnbakedBlockStateModels();
 }

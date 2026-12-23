@@ -27,9 +27,9 @@ import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Map;
@@ -77,7 +77,7 @@ public final class Dirt {
         }
 
         @Override
-        public boolean canRenderInLayer(RenderType layer) {
+        public boolean canRenderInLayer(ChunkSectionLayer layer) {
             if (connectedGrassModel != null && layer == Layers.connectedDirt) {
                 return true;
             }
@@ -110,7 +110,7 @@ public final class Dirt {
 
             SpecialRenderModel connectedGrassModel = null;
             if (isConnectedGrass) {
-                net.minecraft.client.resources.model.BakedModel model = Misc.getBlockModel(stateUp);
+                net.minecraft.client.renderer.block.model.BlockStateModel model = Misc.getBlockModel(stateUp);
                 if (model instanceof SpecialRenderModel) {
                     SpecialRenderModel grassModel = ((SpecialRenderModel) model).resolve(random);
                     if (!(grassModel instanceof Grass.StandardGrassModel)
@@ -132,7 +132,7 @@ public final class Dirt {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, RenderType layer) {
+        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
             if (data instanceof DirtRenderData) {
                 DirtRenderData renderData = (DirtRenderData) data;
                 if (renderData.connectedGrassModel != null) {
@@ -166,13 +166,13 @@ public final class Dirt {
 
         private static final SpriteSetDelegate algaeSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_algae_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_algae_" + idx)
         );
 
         private static final SpriteSetDelegate reedSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
                 id -> new CenteredSprite(id, 2, 1).register(BetterFoliage.generatedPack),
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_reed_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_reed_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<HalfBakedQuad>[]> algaeModels =

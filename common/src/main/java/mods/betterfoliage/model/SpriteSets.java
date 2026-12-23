@@ -5,7 +5,7 @@ import mods.betterfoliage.util.Resources;
 import mods.betterfoliage.util.Sprites.Atlas;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import mods.betterfoliage.event.TextureStitchEvent;
 import mods.betterfoliage.event.SubscribeEvent;
 
@@ -46,11 +46,11 @@ public final class SpriteSets {
 
     public static final class SpriteDelegate {
         private final Atlas atlas;
-        private final java.util.function.Supplier<ResourceLocation> idFunc;
-        private ResourceLocation id;
+        private final java.util.function.Supplier<Identifier> idFunc;
+        private Identifier id;
         private TextureAtlasSprite value;
 
-        public SpriteDelegate(Atlas atlas, java.util.function.Supplier<ResourceLocation> idFunc) {
+        public SpriteDelegate(Atlas atlas, java.util.function.Supplier<Identifier> idFunc) {
             this.atlas = atlas;
             this.idFunc = idFunc;
             BetterFoliageMod.bus.register(this);
@@ -90,19 +90,19 @@ public final class SpriteSets {
 
     public static final class SpriteSetDelegate {
         private final Atlas atlas;
-        private final Function<ResourceLocation, ResourceLocation> idRegister;
-        private final IntFunction<ResourceLocation> idFunc;
-        private List<ResourceLocation> idList = Collections.emptyList();
+        private final Function<Identifier, Identifier> idRegister;
+        private final IntFunction<Identifier> idFunc;
+        private List<Identifier> idList = Collections.emptyList();
         private SpriteSet spriteSet;
 
-        public SpriteSetDelegate(Atlas atlas, IntFunction<ResourceLocation> idFunc) {
+        public SpriteSetDelegate(Atlas atlas, IntFunction<Identifier> idFunc) {
             this(atlas, Function.identity(), idFunc);
         }
 
         public SpriteSetDelegate(
                 Atlas atlas,
-                Function<ResourceLocation, ResourceLocation> idRegister,
-                IntFunction<ResourceLocation> idFunc
+                Function<Identifier, Identifier> idRegister,
+                IntFunction<Identifier> idFunc
         ) {
             this.atlas = atlas;
             this.idRegister = idRegister;
@@ -116,22 +116,22 @@ public final class SpriteSets {
                 return;
             }
             spriteSet = null;
-            List<ResourceLocation> candidates = new ArrayList<>(16);
+            List<Identifier> candidates = new ArrayList<>(16);
             for (int i = 0; i < 16; i++) {
                 candidates.add(idFunc.apply(i));
             }
-            List<ResourceLocation> existing = new ArrayList<>();
-            for (ResourceLocation id : candidates) {
+            List<Identifier> existing = new ArrayList<>();
+            for (Identifier id : candidates) {
                 if (Resources.getResourceManager().getResource(atlas.file(id)).isPresent()) {
                     existing.add(id);
                 }
             }
-            List<ResourceLocation> nextIds = new ArrayList<>(existing.size());
-            for (ResourceLocation id : existing) {
+            List<Identifier> nextIds = new ArrayList<>(existing.size());
+            for (Identifier id : existing) {
                 nextIds.add(idRegister.apply(id));
             }
             idList = nextIds;
-            for (ResourceLocation location : idList) {
+            for (Identifier location : idList) {
                 event.addSprite(location);
             }
         }
@@ -151,12 +151,12 @@ public final class SpriteSets {
                 if (spriteSet != null) {
                     return spriteSet;
                 }
-                List<ResourceLocation> ids = idList;
+                List<Identifier> ids = idList;
                 if (ids.isEmpty()) {
                     ids = Collections.singletonList(MissingTextureAtlasSprite.getLocation());
                 }
                 List<TextureAtlasSprite> sprites = new ArrayList<>(ids.size());
-                for (ResourceLocation location : ids) {
+                for (Identifier location : ids) {
                     sprites.add(atlas.get(location));
                 }
                 spriteSet = new FixedSpriteSet(sprites);

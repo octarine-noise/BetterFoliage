@@ -11,7 +11,7 @@ import mods.betterfoliage.util.Sprites;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import mods.betterfoliage.event.TextureStitchEvent;
 import mods.betterfoliage.event.SubscribeEvent;
 import org.apache.logging.log4j.Level;
@@ -44,11 +44,11 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
     @Override
     public void onReloadStarted(ResourceManager resourceManager) {
         allTypes.clear();
-        java.util.Collection<ResourceLocation> resources = resourceManager.listResources(
+        java.util.Collection<Identifier> resources = resourceManager.listResources(
                 "textures/particle",
                 location -> location.getPath().startsWith("textures/particle/falling_leaf_")
         ).keySet();
-        for (ResourceLocation location : resources) {
+        for (Identifier location : resources) {
             if (!BetterFoliageMod.MOD_ID.equals(location.getNamespace())) {
                 continue;
             }
@@ -67,9 +67,9 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
     public void handlePreStitch(TextureStitchEvent.Pre event) {
         if (event.isAtlas(Sprites.Atlas.PARTICLES)) {
             for (String leafType : allTypes) {
-                List<ResourceLocation> locations = new ArrayList<ResourceLocation>();
+                List<Identifier> locations = new ArrayList<Identifier>();
                 for (int idx = 0; idx < 16; idx++) {
-                    ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(
+                    Identifier loc = Identifier.fromNamespaceAndPath(
                             BetterFoliageMod.MOD_ID, "particle/falling_leaf_" + leafType + "_" + idx);
                     if (Resources.getResourceManager().getResource(Sprites.Atlas.PARTICLES.file(loc)).isPresent()) {
                         locations.add(loc);
@@ -77,7 +77,7 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
                 }
                 detailLogger.log(Level.INFO,
                         "Registering sprites for leaf particle type [" + leafType + "], " + locations.size() + " sprites found");
-                for (ResourceLocation loc : locations) {
+                for (Identifier loc : locations) {
                     event.addSprite(loc);
                 }
             }
@@ -91,7 +91,7 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
                 List<net.minecraft.client.renderer.texture.TextureAtlasSprite> sprites =
                         new ArrayList<net.minecraft.client.renderer.texture.TextureAtlasSprite>();
                 for (int idx = 0; idx < 16; idx++) {
-                    ResourceLocation loc = ResourceLocation.fromNamespaceAndPath(
+                    Identifier loc = Identifier.fromNamespaceAndPath(
                             BetterFoliageMod.MOD_ID, "particle/falling_leaf_" + leafType + "_" + idx);
                     net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = event.getMap().getSprite(loc);
                     if (!sprite.contents().name().equals(MissingTextureAtlasSprite.getLocation())) {
@@ -128,7 +128,7 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
                 this.type = type;
             }
 
-            public boolean matches(ResourceLocation iconLocation) {
+            public boolean matches(Identifier iconLocation) {
                 return (domain == null || domain.equals(iconLocation.getNamespace()))
                         && Misc.stripStart(iconLocation.getPath(), "blocks/")
                         .toLowerCase()
@@ -166,7 +166,7 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
 
         public final List<Mapping> mappings = new ArrayList<Mapping>();
 
-        public String getType(ResourceLocation resource) {
+        public String getType(Identifier resource) {
             for (Mapping mapping : mappings) {
                 if (mapping.matches(resource)) {
                     return mapping.type;
@@ -175,7 +175,7 @@ public class LeafParticleRegistry extends Misc.HasLogger implements VeryEarlyRel
             return null;
         }
 
-        public void loadMappings(ResourceLocation mappingLocation) {
+        public void loadMappings(Identifier mappingLocation) {
             mappings.clear();
             Resource resource = Resources.get(Resources.getResourceManager(), mappingLocation);
             if (resource == null) {

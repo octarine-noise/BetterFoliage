@@ -9,7 +9,7 @@ import mods.betterfoliage.render.pipeline.Layers;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
 import mods.betterfoliage.render.pipeline.RenderCtxVanilla;
 import mods.betterfoliage.util.Geometry.Rotation;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 
@@ -37,7 +37,7 @@ public final class ColumnModel {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, RenderType layer) {
+        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
             if (data instanceof ColumnFluid fluid && ctx instanceof RenderCtxVanilla vanilla) {
                 fluid.render(vanilla, layer);
             }

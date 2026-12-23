@@ -4,12 +4,12 @@ import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackSource;
-import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.IoSupplier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.apache.logging.log4j.Level;
@@ -37,8 +37,8 @@ public final class ResourceGeneration {
         public final String packName;
         private final PackLocationInfo location;
 
-        public final Map<Object, ResourceLocation> identifiers = Collections.synchronizedMap(new HashMap<>());
-        public final Map<ResourceLocation, byte[]> resources = Collections.synchronizedMap(new HashMap<>());
+        public final Map<Object, Identifier> identifiers = Collections.synchronizedMap(new HashMap<>());
+        public final Map<Identifier, byte[]> resources = Collections.synchronizedMap(new HashMap<>());
 
         public GeneratedTexturePack(String nameSpace, String packName) {
             this.nameSpace = nameSpace;
@@ -57,7 +57,7 @@ public final class ResourceGeneration {
         }
 
         @Override
-        public <T> T getMetadataSection(MetadataSectionSerializer<T> deserializer) {
+        public <T> T getMetadataSection(MetadataSectionType<T> deserializer) {
             return null;
         }
 
@@ -73,14 +73,14 @@ public final class ResourceGeneration {
         @Override
         public void close() {}
 
-        public ResourceLocation register(Sprites.Atlas atlas, Object key, Function<ResourceManager, byte[]> func) {
-            ResourceLocation existing = identifiers.get(key);
+        public Identifier register(Sprites.Atlas atlas, Object key, Function<ResourceManager, byte[]> func) {
+            Identifier existing = identifiers.get(key);
             if (existing != null) {
                 return existing;
             }
 
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(nameSpace, UUID.randomUUID().toString());
-            ResourceLocation fileName = atlas.file(id);
+            Identifier id = Identifier.fromNamespaceAndPath(nameSpace, UUID.randomUUID().toString());
+            Identifier fileName = atlas.file(id);
             byte[] resource;
             try {
                 resource = func.apply(Minecraft.getInstance().getResourceManager());
@@ -97,7 +97,7 @@ public final class ResourceGeneration {
         }
 
         @Override
-        public IoSupplier<InputStream> getResource(PackType type, ResourceLocation id) {
+        public IoSupplier<InputStream> getResource(PackType type, Identifier id) {
             if (type != PackType.CLIENT_RESOURCES) {
                 return null;
             }

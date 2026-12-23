@@ -6,12 +6,10 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
-    "MixinBlockModelRenderer",
+    "MixinBlockNeoForge",
+    "MixinBlockRenderDispatcherNeoForge",
     "MixinChunkRebuildTaskNeoForge",
-    "MixinEmbeddiumBlockOcclusionCache",
-    "MixinEmbeddiumBlockRenderer",
-    "MixinEmbeddiumChunkBuilderMeshingTask",
-    "MixinEmbeddiumLightDataAccess"
+    "MixinModelManagerDiscoveryNeoForge"
   ],
   "server": [],
   "injectors": {

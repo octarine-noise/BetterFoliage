@@ -1,25 +1,27 @@
 package mods.betterfoliage.resource.discovery;
 
 import mods.betterfoliage.BetterFoliage;
+import mods.betterfoliage.model.HalfBaked;
 import mods.betterfoliage.util.Caching;
 import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Resources;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.UnbakedModel;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.model.Variant;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.client.resources.model.UnbakedModel;
 import mods.betterfoliage.mixin.ModelBakeryAccessor;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import mods.betterfoliage.event.ModelBakeEvent;
 import mods.betterfoliage.event.TextureStitchEvent;
 import mods.betterfoliage.event.EventPriority;
 import mods.betterfoliage.event.SubscribeEvent;
+import net.minecraft.world.level.block.state.BlockState;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
 
@@ -35,7 +37,6 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.function.Function;
 
 public final class BakingLifecycle {
 
@@ -76,53 +77,65 @@ public final class BakingLifecycle {
     }
 
     public interface ModelBakingKey {
-        default BakedModel bake(ModelBakingContext ctx) {
-            return ctx.getUnbaked().bake(ctx.baker, ctx.spriteGetter, ctx.transform);
+        default BlockStateModel bake(ModelBakingContext ctx) {
+            return new HalfBaked.HalfBakedPartWrapper(ctx.getBakedPart());
         }
     }
 
     public interface ModelDiscovery {
         void onModelsLoaded(
                 ModelBakery bakery,
-                Set<ResourceLocation> sprites,
-                Map<ModelResourceLocation, ModelBakingKey> replacements
+                Set<Identifier> sprites,
+                Map<BlockState, ModelBakingKey> replacements
         );
     }
 
     public static final class ModelDiscoveryContext {
         public final ModelBakery bakery;
         public final BlockState blockState;
-        public final ResourceLocation modelLocation;
-        /** The model at {@link #modelLocation}, if it is not looked up by its location (top-level models) */
+        public final Identifier modelLocation;
         @Nullable public final UnbakedModel unbaked;
-        public final Set<ResourceLocation> sprites;
-        public final Map<ResourceLocation, ModelBakingKey> replacements;
+        @Nullable public final ResolvedModel resolved;
+        public final Set<Identifier> sprites;
+        public final Map<Identifier, ModelBakingKey> replacements;
         public final Logger logger;
 
         public ModelDiscoveryContext(
                 ModelBakery bakery,
                 BlockState blockState,
-                ResourceLocation modelLocation,
+                Identifier modelLocation,
                 @Nullable UnbakedModel unbaked,
-                Set<ResourceLocation> sprites,
-                Map<ResourceLocation, ModelBakingKey> replacements,
+                Set<Identifier> sprites,
+                Map<Identifier, ModelBakingKey> replacements,
                 Logger logger
         ) {
             this.bakery = bakery;
             this.blockState = blockState;
             this.modelLocation = modelLocation;
             this.unbaked = unbaked;
+            this.resolved = modelLocation != null ? ((ModelBakeryAccessor) bakery).betterfoliage$getResolvedModels().get(modelLocation) : null;
             this.sprites = sprites;
             this.replacements = replacements;
             this.logger = logger;
         }
 
         public UnbakedModel getUnbaked() {
-            return unbaked != null ? unbaked : getUnbaked(modelLocation);
+            if (unbaked != null) {
+                return unbaked;
+            }
+            return getUnbaked(modelLocation);
         }
 
-        public UnbakedModel getUnbaked(ResourceLocation location) {
-            return ((ModelBakeryAccessor) bakery).betterfoliage$getModel(location);
+        public UnbakedModel getUnbaked(Identifier location) {
+            ResolvedModel resolvedModel = ((ModelBakeryAccessor) bakery).betterfoliage$getResolvedModels().get(location);
+            return resolvedModel != null ? resolvedModel.wrapped() : null;
+        }
+
+        public ResolvedModel getResolved() {
+            if (resolved != null) {
+                return resolved;
+            }
+            return ((ModelBakeryAccessor) bakery).betterfoliage$getResolvedModels().get(modelLocation);
         }
 
         public void addReplacement(ModelBakingKey key) {
@@ -137,17 +150,12 @@ public final class BakingLifecycle {
             logger.log(Level.INFO, "Adding model replacement " + modelLocation + " -> " + key);
         }
 
-        public <T extends UnbakedModel> T loadHierarchy(T model) {
-            model.resolveParents(this::getUnbaked);
-            return model;
-        }
-
         public ModelDiscoveryContext copy(
                 ModelBakery bakery,
                 BlockState blockState,
-                ResourceLocation modelLocation,
-                Set<ResourceLocation> sprites,
-                Map<ResourceLocation, ModelBakingKey> replacements,
+                Identifier modelLocation,
+                Set<Identifier> sprites,
+                Map<Identifier, ModelBakingKey> replacements,
                 Logger logger
         ) {
             return new ModelDiscoveryContext(bakery, blockState, modelLocation, null, sprites, replacements, logger);
@@ -180,55 +188,52 @@ public final class BakingLifecycle {
 
     public static final class ModelBakingContext {
         public final ModelBaker baker;
-        public final Function<Material, TextureAtlasSprite> spriteGetter;
-        public final ResourceLocation location;
+        public final Identifier location;
         public final ModelState transform;
         public final Logger logger;
-        /** The model at {@link #location}, if it is not looked up by its location (top-level models) */
-        @Nullable public final UnbakedModel unbaked;
+        @Nullable public final BlockStateModel.Unbaked unbaked;
 
         public ModelBakingContext(
                 ModelBaker baker,
-                Function<Material, TextureAtlasSprite> spriteGetter,
-                ResourceLocation location,
+                Identifier location,
                 ModelState transform,
                 Logger logger
         ) {
-            this(baker, spriteGetter, location, transform, logger, null);
+            this(baker, location, transform, logger, null);
         }
 
         public ModelBakingContext(
                 ModelBaker baker,
-                Function<Material, TextureAtlasSprite> spriteGetter,
-                ResourceLocation location,
+                Identifier location,
                 ModelState transform,
                 Logger logger,
-                @Nullable UnbakedModel unbaked
+                @Nullable BlockStateModel.Unbaked unbaked
         ) {
             this.baker = baker;
-            this.spriteGetter = spriteGetter;
             this.location = location;
             this.transform = transform;
             this.logger = logger;
             this.unbaked = unbaked;
         }
 
-        public UnbakedModel getUnbaked() {
-            return unbaked != null ? unbaked : baker.getModel(location);
+        public BlockModelPart getBakedPart() {
+            if (unbaked instanceof net.minecraft.client.renderer.block.model.SingleVariant.Unbaked single) {
+                return single.variant().bake(baker);
+            }
+            return SimpleModelWrapper.bake(baker, location, transform);
         }
 
-        public BakedModel getBaked() {
-            return baker.bake(location, transform);
+        public BlockStateModel getBaked() {
+            return unbaked != null ? unbaked.bake(baker) : new net.minecraft.client.renderer.block.model.SingleVariant(getBakedPart());
         }
 
         public ModelBakingContext copy(
                 ModelBaker baker,
-                Function<Material, TextureAtlasSprite> spriteGetter,
-                ResourceLocation location,
+                Identifier location,
                 ModelState transform,
                 Logger logger
         ) {
-            return new ModelBakingContext(baker, spriteGetter, location, transform, logger);
+            return new ModelBakingContext(baker, location, transform, logger);
         }
 
         @Override
@@ -237,7 +242,6 @@ public final class BakingLifecycle {
             if (!(o instanceof ModelBakingContext)) return false;
             ModelBakingContext that = (ModelBakingContext) o;
             return Objects.equals(baker, that.baker)
-                    && Objects.equals(spriteGetter, that.spriteGetter)
                     && Objects.equals(location, that.location)
                     && Objects.equals(transform, that.transform)
                     && Objects.equals(logger, that.logger);
@@ -245,12 +249,12 @@ public final class BakingLifecycle {
 
         @Override
         public int hashCode() {
-            return Objects.hash(baker, spriteGetter, location, transform, logger);
+            return Objects.hash(baker, location, transform, logger);
         }
 
         @Override
         public String toString() {
-            return "ModelBakingContext(baker=" + baker + ", spriteGetter=" + spriteGetter + ", location=" + location
+            return "ModelBakingContext(baker=" + baker + ", location=" + location
                     + ", transform=" + transform + ", logger=" + logger + ")";
         }
     }
@@ -259,10 +263,9 @@ public final class BakingLifecycle {
         public final List<ModelDiscovery> discoverers = new ArrayList<>();
         private final List<WeakReference<Runnable>> callbacks = new ArrayList<>();
 
-        private final Map<ModelResourceLocation, ModelBakingKey> replacements = new HashMap<>();
-        private final Set<ResourceLocation> sprites = new HashSet<>();
+        private final Map<BlockState, ModelBakingKey> replacements = new HashMap<>();
+        private final Set<Identifier> sprites = new HashSet<>();
 
-        /** Completed when model discovery has finished, the block atlas has to wait for its sprites */
         private volatile CompletableFuture<Void> discoveryDone = CompletableFuture.completedFuture(null);
 
         @Override
@@ -319,23 +322,16 @@ public final class BakingLifecycle {
             replacements.clear();
         }
 
-        /**
-         * @return the baked replacement for the top-level model, or null if the original model should be baked
-         */
-        public BakedModel onBake(
-                ModelBaker baker,
-                Function<Material, TextureAtlasSprite> spriteGetter,
-                ModelState transform,
-                ModelResourceLocation location,
-                UnbakedModel unbaked
-        ) {
-            ModelBakingKey replacement = replacements.get(location);
+        public BlockStateModel onBake(BlockState state, ModelBaker baker, BlockStateModel.Unbaked unbaked) {
+            ModelBakingKey replacement = replacements.get(state);
             if (replacement == null) {
                 return null;
             }
-            ModelBakingContext ctx = new ModelBakingContext(baker, spriteGetter, location.id(), transform, detailLogger, unbaked);
-            detailLogger.log(Level.INFO, "Baking replacement for [" + ctx.getUnbaked().getClass().getSimpleName() + "] "
-                    + location + " -> " + replacement);
+            Identifier location = locationOf(unbaked);
+            ModelState transform = transformOf(unbaked);
+            ModelBakingContext ctx = new ModelBakingContext(baker, location, transform, detailLogger, unbaked);
+            detailLogger.log(Level.INFO, "Baking replacement for [" + unbaked.getClass().getSimpleName() + "] "
+                    + state + " -> " + replacement);
             try {
                 return replacement.bake(ctx);
             } catch (Exception e) {
@@ -343,6 +339,20 @@ public final class BakingLifecycle {
                 logger.log(Level.WARN, "Error while baking " + replacement, e);
                 return null;
             }
+        }
+
+        public static Identifier locationOf(BlockStateModel.Unbaked unbaked) {
+            if (unbaked instanceof net.minecraft.client.renderer.block.model.SingleVariant.Unbaked single) {
+                return single.variant().modelLocation();
+            }
+            return Identifier.fromNamespaceAndPath("betterfoliage", "unknown");
+        }
+
+        public static ModelState transformOf(BlockStateModel.Unbaked unbaked) {
+            if (unbaked instanceof net.minecraft.client.renderer.block.model.SingleVariant.Unbaked single) {
+                return single.variant().modelState().asModelState();
+            }
+            return net.minecraft.client.renderer.block.model.Variant.SimpleModelState.DEFAULT.asModelState();
         }
     }
 }

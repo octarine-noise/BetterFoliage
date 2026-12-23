@@ -1,6 +1,5 @@
 package mods.betterfoliage;
 
-import net.neoforged.fml.loading.FMLLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -9,16 +8,15 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Applies the vanilla, Sodium or Embeddium chunk rendering mixins, depending on which renderer is present.
+ * Applies the vanilla or Sodium chunk rendering mixins, depending on which renderer is present.
  */
 public class MixinConnector implements IMixinConfigPlugin {
 
     private final boolean sodium = isModPresent("sodium");
-    private final boolean embeddium = isModPresent("embeddium");
 
     private static boolean isModPresent(String modId) {
         try {
-            return FMLLoader.getLoadingModList().getModFileById(modId) != null;
+            return net.neoforged.fml.loading.LoadingModList.get().getModFileById(modId) != null;
         } catch (Throwable e) {
             return false;
         }
@@ -39,11 +37,11 @@ public class MixinConnector implements IMixinConfigPlugin {
         if (simpleName.startsWith("MixinSodium")) {
             return sodium;
         }
-        if (simpleName.startsWith("MixinEmbeddium")) {
-            return embeddium;
+        if (simpleName.equals("MixinChunkRebuildTask")) {
+            return false;
         }
-        if (simpleName.startsWith("MixinChunkRebuildTask")) {
-            return !sodium && !embeddium;
+        if (simpleName.startsWith("MixinChunkRebuildTask") || simpleName.startsWith("MixinBlockRenderDispatcher")) {
+            return !sodium;
         }
         return true;
     }

@@ -21,9 +21,9 @@ import mods.betterfoliage.resource.generated.GeneratedLeafSprite;
 import mods.betterfoliage.util.Caching;
 import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 
 import java.io.IOException;
@@ -44,7 +44,7 @@ public final class Leaf {
 
         @Override
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx, Map<String, String> params) {
-            ResourceLocation texture = location(params, "texture");
+            Identifier texture = location(params, "texture");
             if (texture == null) {
                 return;
             }
@@ -61,7 +61,7 @@ public final class Leaf {
                 throw new RuntimeException(e);
             }
             String leafType = params.getOrDefault("particle", "default");
-            ResourceLocation generated = new GeneratedLeafSprite(texture, leafType)
+            Identifier generated = new GeneratedLeafSprite(texture, leafType)
                     .register(BetterFoliage.generatedPack);
             ctx.sprites.add(generated);
             detailLogger.log(Level.INFO, "     particle " + leafType);
@@ -71,19 +71,19 @@ public final class Leaf {
     }
 
     public static final class StandardLeafKey extends HalfBaked.HalfBakedWrapperKey implements LeafParticleKey {
-        public final ResourceLocation roundLeafTexture;
+        public final Identifier roundLeafTexture;
         public final String leafType;
         public final int tintIndex;
         public final Quads.Color avgColor;
 
-        public StandardLeafKey(ResourceLocation roundLeafTexture, String leafType, int tintIndex, Quads.Color avgColor) {
+        public StandardLeafKey(Identifier roundLeafTexture, String leafType, int tintIndex, Quads.Color avgColor) {
             this.roundLeafTexture = roundLeafTexture;
             this.leafType = leafType;
             this.tintIndex = tintIndex;
             this.avgColor = avgColor;
         }
 
-        public StandardLeafKey copy(ResourceLocation roundLeafTexture, String leafType, int tintIndex, Quads.Color avgColor) {
+        public StandardLeafKey copy(Identifier roundLeafTexture, String leafType, int tintIndex, Quads.Color avgColor) {
             return new StandardLeafKey(roundLeafTexture, leafType, tintIndex, avgColor);
         }
 
@@ -152,7 +152,7 @@ public final class Leaf {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, RenderType layer) {
+        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
             ShadersModIntegration.leaves(ctx, true, () -> {
                 super.renderLayer(ctx, data, layer);
                 if (!MainConfig.Config.enabled.get() || !MainConfig.Config.leaves.enabled.get()) {
@@ -170,7 +170,7 @@ public final class Leaf {
 
         private static final SpriteSetDelegate leafSpritesSnowed = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_leaves_snowed_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_leaves_snowed_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<List<Quads.Quad>>> leafModelsBase =

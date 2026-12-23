@@ -137,7 +137,7 @@ public final class VanillaAoCalculation {
                         pos.move(lightFace);
                     }
                 });
-                if (!moved.state.isSolidRender(world, moved.pos)) {
+                if (!moved.state.isSolidRender()) {
                     centerAo.packedLight = moved.getPackedLight();
                 }
             }
@@ -206,7 +206,7 @@ public final class VanillaAoCalculation {
                     pos.set(lightOrigin);
                 }
             });
-            if (!probe.state.isSolidRender(world, probe.pos)) {
+            if (!probe.state.isSolidRender()) {
                 return false;
             }
             // Full cubes like leaves shade themselves at 0.2, which would make the face nearly black
@@ -251,7 +251,7 @@ public final class VanillaAoCalculation {
             }
 
             public boolean isNonTransparent() {
-                return state.getLightBlock(world, pos) > 0;
+                return state.getLightBlock() > 0;
             }
 
             public LightProbe writeTo(LightingData data) {

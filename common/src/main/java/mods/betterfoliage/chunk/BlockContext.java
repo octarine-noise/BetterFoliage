@@ -6,13 +6,13 @@ import mods.betterfoliage.util.Random;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.chunk.RenderChunkRegion;
+import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.LevelReader;
-import mods.betterfoliage.mixin.RenderChunkRegionAccessor;
+import mods.betterfoliage.mixin.RenderSectionRegionAccessor;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.ColorResolver;
@@ -63,8 +63,8 @@ public final class BlockContext {
             if (world instanceof LevelReader) {
                 return ((LevelReader) world).getBiome(getPos());
             }
-            if (world instanceof RenderChunkRegion) {
-                return ((RenderChunkRegionAccessor) world).betterfoliage$getLevel().getBiome(getPos());
+            if (world instanceof RenderSectionRegion) {
+                return ((RenderSectionRegionAccessor) world).betterfoliage$getLevel().getBiome(getPos());
             }
             ClientLevel level = Minecraft.getInstance().level;
             return level != null ? level.getBiome(getPos()) : null;
@@ -80,7 +80,7 @@ public final class BlockContext {
         }
 
         default boolean shouldSideBeRendered(Direction side) {
-            return Block.shouldRenderFace(getState(), getWorld(), getPos(), side, getPos().relative(side));
+            return Block.shouldRenderFace(getState(), getWorld().getBlockState(getPos().relative(side)), side);
         }
 
         default int semiRandom(int seed) {

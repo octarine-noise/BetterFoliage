@@ -2,7 +2,7 @@ package mods.betterfoliage.resource.generated;
 
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -14,27 +14,27 @@ public final class CenteringTextureGenerator {
     private CenteringTextureGenerator() {}
 
     public static class CenteredSprite {
-        public final ResourceLocation sprite;
+        public final Identifier sprite;
         public final int aspectHeight;
         public final int aspectWidth;
         public final Sprites.Atlas atlas;
 
-        public CenteredSprite(ResourceLocation sprite) {
+        public CenteredSprite(Identifier sprite) {
             this(sprite, 1, 1, Sprites.Atlas.BLOCKS);
         }
 
-        public CenteredSprite(ResourceLocation sprite, int aspectHeight, int aspectWidth) {
+        public CenteredSprite(Identifier sprite, int aspectHeight, int aspectWidth) {
             this(sprite, aspectHeight, aspectWidth, Sprites.Atlas.BLOCKS);
         }
 
-        public CenteredSprite(ResourceLocation sprite, int aspectHeight, int aspectWidth, Sprites.Atlas atlas) {
+        public CenteredSprite(Identifier sprite, int aspectHeight, int aspectWidth, Sprites.Atlas atlas) {
             this.sprite = sprite;
             this.aspectHeight = aspectHeight;
             this.aspectWidth = aspectWidth;
             this.atlas = atlas;
         }
 
-        public ResourceLocation register(ResourceGeneration.GeneratedTexturePack pack) {
+        public Identifier register(ResourceGeneration.GeneratedTexturePack pack) {
             return pack.register(atlas, this, this::draw);
         }
 
@@ -68,7 +68,7 @@ public final class CenteringTextureGenerator {
             }
         }
 
-        public CenteredSprite copy(ResourceLocation sprite, int aspectHeight, int aspectWidth, Sprites.Atlas atlas) {
+        public CenteredSprite copy(Identifier sprite, int aspectHeight, int aspectWidth, Sprites.Atlas atlas) {
             return new CenteredSprite(sprite, aspectHeight, aspectWidth, atlas);
         }
 

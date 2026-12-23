@@ -1,13 +1,16 @@
 package mods.betterfoliage.resource.discovery;
 
 import mods.betterfoliage.BetterFoliageMod;
-import mods.betterfoliage.model.HalfBaked.HalfBakedSimpleModelWrapper;
+import mods.betterfoliage.model.HalfBaked.HalfBakedPartWrapper;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.model.SpecialRenderModels.WeightedModelWrapper;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.SimpleBakedModel;
-import net.minecraft.client.renderer.block.model.MultiVariant;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.model.SingleVariant;
+import net.minecraft.client.renderer.block.model.Variant;
+import net.minecraft.client.resources.model.WeightedVariants;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.random.Weighted;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.Logger;
 
@@ -22,70 +25,71 @@ public final class VanillaWrappers {
     private VanillaWrappers() {}
 
     public static class WeightedUnbakedKey implements BakingLifecycle.ModelBakingKey {
-        public final Map<ResourceLocation, BakingLifecycle.ModelBakingKey> replacements;
+        public final Map<Identifier, BakingLifecycle.ModelBakingKey> replacements;
 
-        public WeightedUnbakedKey(Map<ResourceLocation, BakingLifecycle.ModelBakingKey> replacements) {
+        public WeightedUnbakedKey(Map<Identifier, BakingLifecycle.ModelBakingKey> replacements) {
             this.replacements = replacements;
         }
 
         @Override
-        public BakedModel bake(BakingLifecycle.ModelBakingContext ctx) {
-            net.minecraft.client.resources.model.UnbakedModel unbaked = ctx.getUnbaked();
-            if (!(unbaked instanceof MultiVariant)) {
+        public BlockStateModel bake(BakingLifecycle.ModelBakingContext ctx) {
+            List<VariantWeight> variants = variantsOf(ctx.unbaked);
+            if (variants.isEmpty()) {
                 return BakingLifecycle.ModelBakingKey.super.bake(ctx);
             }
-            MultiVariant variantList = (MultiVariant) unbaked;
-            List<mods.betterfoliage.util.Collections.Pair<net.minecraft.client.renderer.block.model.Variant, SpecialRenderModel>> bakedModels = new ArrayList<>();
-
-            for (net.minecraft.client.renderer.block.model.Variant variant : variantList.getVariants()) {
-                BakingLifecycle.ModelBakingContext variantCtx = ctx.copy(
+            List<WeightedModelWrapper.WeightedModel> bakedModels = new ArrayList<>();
+            for (VariantWeight entry : variants) {
+                BakingLifecycle.ModelBakingContext variantCtx = new BakingLifecycle.ModelBakingContext(
                         ctx.baker,
-                        ctx.spriteGetter,
-                        variant.getModelLocation(),
-                        variant,
-                        ctx.logger
+                        entry.variant.modelLocation(),
+                        entry.variant.modelState().asModelState(),
+                        ctx.logger,
+                        new SingleVariant.Unbaked(entry.variant)
                 );
-                BakingLifecycle.ModelBakingKey replacement = replacements.get(variant.getModelLocation());
-                BakedModel baked;
+                BakingLifecycle.ModelBakingKey replacement = replacements.get(entry.variant.modelLocation());
+                BlockStateModel baked;
                 if (replacement != null) {
-                    ctx.logger.log(Level.INFO, "Baking replacement for variant ["
-                            + variantCtx.getUnbaked().getClass().getSimpleName() + "] " + variantCtx.location
-                            + " -> " + replacement);
+                    ctx.logger.log(Level.INFO, "Baking replacement for variant "
+                            + variantCtx.location + " -> " + replacement);
                     baked = replacement.bake(variantCtx);
                 } else {
                     baked = variantCtx.getBaked();
                 }
-                if (baked instanceof SpecialRenderModel) {
-                    bakedModels.add(mods.betterfoliage.util.Collections.Pair.of(variant, (SpecialRenderModel) baked));
-                } else if (baked instanceof SimpleBakedModel) {
-                    bakedModels.add(mods.betterfoliage.util.Collections.Pair.of(
-                            variant,
-                            new HalfBakedSimpleModelWrapper((SimpleBakedModel) baked)
-                    ));
+                if (baked instanceof SpecialRenderModel special) {
+                    bakedModels.add(new WeightedModelWrapper.WeightedModel(special, entry.weight));
+                } else {
+                    BlockModelPart part = variantCtx.getBakedPart();
+                    bakedModels.add(new WeightedModelWrapper.WeightedModel(new HalfBakedPartWrapper(part), entry.weight));
                 }
             }
 
             if (bakedModels.isEmpty()) {
                 return BakingLifecycle.ModelBakingKey.super.bake(ctx);
             }
-
-            if (bakedModels.size() < variantList.getVariants().size()) {
-                DETAIL_LOGGER.log(
-                        Level.WARN,
-                        "Dropped " + (variantList.getVariants().size() - bakedModels.size())
-                                + " variants from model " + ctx.location
-                );
-            }
-            List<WeightedModelWrapper.WeightedModel> weightedSpecials = new ArrayList<>();
-            for (mods.betterfoliage.util.Collections.Pair<net.minecraft.client.renderer.block.model.Variant, SpecialRenderModel> entry : bakedModels) {
-                weightedSpecials.add(new WeightedModelWrapper.WeightedModel(entry.second, entry.first.getWeight()));
-            }
-            return new WeightedModelWrapper(weightedSpecials, weightedSpecials.get(0).model);
+            return new WeightedModelWrapper(bakedModels, bakedModels.get(0).model);
         }
 
         @Override
         public String toString() {
             return "[SpecialRenderVariantList, " + replacements.size() + " replacements]";
+        }
+    }
+
+    private record VariantWeight(Variant variant, int weight) {}
+
+    private static List<VariantWeight> variantsOf(BlockStateModel.Unbaked unbaked) {
+        List<VariantWeight> result = new ArrayList<>();
+        collect(unbaked, 1, result);
+        return result;
+    }
+
+    private static void collect(BlockStateModel.Unbaked unbaked, int weight, List<VariantWeight> result) {
+        if (unbaked instanceof SingleVariant.Unbaked single) {
+            result.add(new VariantWeight(single.variant(), weight));
+        } else if (unbaked instanceof WeightedVariants.Unbaked weighted) {
+            for (Weighted<BlockStateModel.Unbaked> entry : weighted.entries().unwrap()) {
+                collect(entry.value(), entry.weight(), result);
+            }
         }
     }
 }

@@ -3,7 +3,7 @@ package mods.betterfoliage.util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -23,20 +23,20 @@ public final class Resources {
         return resourceManager();
     }
 
-    public static ResourceLocation prependLocation(ResourceLocation location, String basePath) {
+    public static Identifier prependLocation(Identifier location, String basePath) {
         String stripped = Misc.stripEnd(basePath, "/");
-        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), stripped + "/" + location.getPath());
+        return Identifier.fromNamespaceAndPath(location.getNamespace(), stripped + "/" + location.getPath());
     }
 
-    public static ResourceLocation plus(ResourceLocation location, String str) {
-        return ResourceLocation.fromNamespaceAndPath(location.getNamespace(), location.getPath() + str);
+    public static Identifier plus(Identifier location, String str) {
+        return Identifier.fromNamespaceAndPath(location.getNamespace(), location.getPath() + str);
     }
 
     public static Resource get(ResourceManager manager, String domain, String path) {
-        return get(manager, ResourceLocation.fromNamespaceAndPath(domain, path));
+        return get(manager, Identifier.fromNamespaceAndPath(domain, path));
     }
 
-    public static Resource get(ResourceManager manager, ResourceLocation location) {
+    public static Resource get(ResourceManager manager, Identifier location) {
         return manager.getResource(location).orElse(null);
     }
 

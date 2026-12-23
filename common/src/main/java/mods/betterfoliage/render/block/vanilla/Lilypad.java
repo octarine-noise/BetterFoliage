@@ -18,9 +18,9 @@ import mods.betterfoliage.resource.discovery.RuleBasedDiscovery.ParametrizedMode
 import mods.betterfoliage.util.Caching;
 import mods.betterfoliage.util.Collections;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
 import java.util.Map;
@@ -83,7 +83,7 @@ public final class Lilypad {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, RenderType layer) {
+        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
             ctx.checkSides = false;
             super.renderLayer(ctx, data, layer);
             if (data instanceof LilypadRenderData) {
@@ -99,12 +99,12 @@ public final class Lilypad {
 
         private static final SpriteSetDelegate lilypadRootSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_lilypad_roots_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_lilypad_roots_" + idx)
         );
 
         private static final SpriteSetDelegate lilypadFlowerSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_lilypad_flower_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_lilypad_flower_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<List<HalfBakedQuad>[]> lilypadRootModels =

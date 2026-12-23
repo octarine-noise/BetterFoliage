@@ -184,8 +184,8 @@ public abstract class VanillaVertexLighter {
                     return nearestCornerOnFace(v, face);
                 }
             });
-            lighting.updateBlockTint(quad.baked.getTintIndex());
-            if (quad.baked.isShade()) {
+            lighting.updateBlockTint(quad.baked.tintIndex());
+            if (quad.baked.shade()) {
                 lighting.applyDiffuseLighting(face);
             }
         }
@@ -221,7 +221,7 @@ public abstract class VanillaVertexLighter {
                     return AoSideHelper.boxCornersDirFromUndir[preferredFace.ordinal()][cornerUndir];
                 }
             });
-            lighting.updateBlockTint(quad.baked.getTintIndex());
+            lighting.updateBlockTint(quad.baked.tintIndex());
         }
     }
 
@@ -251,7 +251,7 @@ public abstract class VanillaVertexLighter {
                     return AoSideHelper.boxCornersDirFromUndir[preferredFace.ordinal()][cornerUndir];
                 }
             });
-            lighting.updateBlockTint(quad.baked.getTintIndex());
+            lighting.updateBlockTint(quad.baked.tintIndex());
         }
     }
 
@@ -271,7 +271,7 @@ public abstract class VanillaVertexLighter {
                     return nearestCornerOnFace(v, face);
                 }
             });
-            lighting.updateBlockTint(quad.baked.getTintIndex());
+            lighting.updateBlockTint(quad.baked.tintIndex());
         }
     }
 
@@ -291,7 +291,7 @@ public abstract class VanillaVertexLighter {
                         return nearestCornerOnFace(v, cardinalFace);
                     }
                 });
-                lighting.updateBlockTint(quad.baked.getTintIndex());
+                lighting.updateBlockTint(quad.baked.tintIndex());
                 lighting.applyShade(lighting.worldShade(cardinalFace));
                 return;
             }
@@ -316,7 +316,7 @@ public abstract class VanillaVertexLighter {
                     lighting.colorMultiplier[idx] = (ao1.colorMultiplier + ao2.colorMultiplier) * 0.5f;
                 }
                 if (angleLightingOk) {
-                    lighting.updateBlockTint(quad.baked.getTintIndex());
+                    lighting.updateBlockTint(quad.baked.tintIndex());
                     lighting.applyShade((lighting.worldShade(angles.first) + lighting.worldShade(angles.second)) * 0.5f);
                     return;
                 }
@@ -328,7 +328,7 @@ public abstract class VanillaVertexLighter {
                     return nearestCornerOnFace(v, fallbackFace);
                 }
             });
-            lighting.updateBlockTint(quad.baked.getTintIndex());
+            lighting.updateBlockTint(quad.baked.tintIndex());
             lighting.applyShade(lighting.worldShade(fallbackFace));
         }
     }

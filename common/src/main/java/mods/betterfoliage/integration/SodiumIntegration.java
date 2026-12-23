@@ -7,11 +7,11 @@ import mods.betterfoliage.render.pipeline.RenderCtxBase;
 import mods.betterfoliage.render.pipeline.RenderCtxVanilla;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.DefaultMaterials;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
@@ -23,7 +23,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class SodiumIntegration {
 
-    /** Shading is already applied to the vertex colors */
     public static final float[] FULL_BRIGHTNESS = {1.0f, 1.0f, 1.0f, 1.0f};
 
     private static final ThreadLocal<SodiumVertexSink> sink = ThreadLocal.withInitial(SodiumVertexSink::new);
@@ -40,15 +39,10 @@ public final class SodiumIntegration {
         }
     }
 
-    /**
-     * Renders the block in its own layer and all extra layers it needs.
-     *
-     * @return true if the block has a Better Foliage model and was rendered
-     */
     public static boolean renderModel(
             SodiumBlockRendererExt renderer,
             BlockAndTintGetter world,
-            BakedModel bakedModel,
+            BlockStateModel bakedModel,
             BlockState state,
             BlockPos pos,
             BlockPos origin
@@ -62,7 +56,7 @@ public final class SodiumIntegration {
         RandomSource rand = random.get();
         RenderCtxBase.reset(world, dispatcher, blockPos, rand);
 
-        Vec3 offset = state.getOffset(world, blockPos);
+        Vec3 offset = state.getOffset(blockPos);
         renderer.betterfoliage$setPosOffset(
                 (float) (origin.getX() + offset.x),
                 (float) (origin.getY() + offset.y),
@@ -73,12 +67,12 @@ public final class SodiumIntegration {
 
         SodiumVertexSink vertexSink = sink.get();
         try {
-            RenderType ownLayer = ItemBlockRenderTypes.getChunkRenderType(state);
-            vertexSink.begin(renderer, DefaultMaterials.forRenderLayer(ownLayer));
+            ChunkSectionLayer ownLayer = ItemBlockRenderTypes.getChunkRenderType(state);
+            vertexSink.begin(renderer, DefaultMaterials.forChunkLayer(ownLayer));
             renderLayer(dispatcher, world, model, state, blockPos, poseStack, vertexSink, rand, seed, smooth, ownLayer);
-            for (RenderType layer : Layers.getExtraLayers(state)) {
+            for (ChunkSectionLayer layer : Layers.getExtraLayers(state)) {
                 vertexSink.end();
-                vertexSink.begin(renderer, DefaultMaterials.forRenderLayer(layer));
+                vertexSink.begin(renderer, DefaultMaterials.forChunkLayer(layer));
                 renderLayer(dispatcher, world, model, state, blockPos, poseStack, vertexSink, rand, seed, smooth, layer);
             }
         } finally {
@@ -98,7 +92,7 @@ public final class SodiumIntegration {
             RandomSource rand,
             long seed,
             boolean smooth,
-            RenderType layer
+            ChunkSectionLayer layer
     ) {
         rand.setSeed(seed);
         RenderCtxVanilla.render(

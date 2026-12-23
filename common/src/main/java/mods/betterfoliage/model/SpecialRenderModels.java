@@ -1,107 +1,134 @@
 package mods.betterfoliage.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.datafixers.util.Pair;
 import mods.betterfoliage.chunk.BlockContext.BlockCtx;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.util.random.WeightedEntry;
-import net.minecraft.util.random.WeightedRandom;
-
-import javax.annotation.Nullable;
-import java.util.List;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class SpecialRenderModels {
 
     private SpecialRenderModels() {
     }
 
-    public interface SpecialRenderModel extends BakedModel {
+    public interface SpecialRenderModel extends BlockStateModel {
         Object prepare(BlockCtx ctx, RandomSource random);
 
-        void renderLayer(RenderCtxBase ctx, Object data, RenderType layer);
+        void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer);
 
         default SpecialRenderModel resolve(RandomSource random) {
             return this;
         }
+
+        List<BakedQuad> getQuads(Direction side);
+
+        boolean useAmbientOcclusion();
+
+        @Override
+        default void collectParts(RandomSource random, List<BlockModelPart> parts) {
+            parts.add(new SpecialModelPart(resolve(random)));
+        }
+
+        @Override
+        default TextureAtlasSprite particleIcon() {
+            return baseParticleIcon();
+        }
+
+        TextureAtlasSprite baseParticleIcon();
+    }
+
+    /** BlockModelPart view of a special model. Kept separate so particleIcon maps to one intermediary name. */
+    public static final class SpecialModelPart implements BlockModelPart {
+        private final SpecialRenderModel model;
+
+        public SpecialModelPart(SpecialRenderModel model) {
+            this.model = model;
+        }
+
+        @Override
+        public List<BakedQuad> getQuads(Direction side) {
+            return model.getQuads(side);
+        }
+
+        @Override
+        public boolean useAmbientOcclusion() {
+            return model.useAmbientOcclusion();
+        }
+
+        @Override
+        public TextureAtlasSprite particleIcon() {
+            return model.particleIcon();
+        }
     }
 
     public interface SpecialRenderData {
-        default boolean canRenderInLayer(RenderType layer) {
+        default boolean canRenderInLayer(ChunkSectionLayer layer) {
             return false;
         }
     }
 
     public static final class WeightedModelWrapper implements SpecialRenderModel {
-        private final List<WeightedModel> models;
+        private final WeightedList<SpecialRenderModel> models;
         private final SpecialRenderModel baseModel;
-        private final int totalWeight;
 
         public WeightedModelWrapper(List<WeightedModel> models, SpecialRenderModel baseModel) {
-            this.models = models;
-            this.baseModel = baseModel;
-            int sum = 0;
+            List<Weighted<SpecialRenderModel>> entries = new ArrayList<>(models.size());
             for (WeightedModel model : models) {
-                sum += model.itemWeight;
+                entries.add(new Weighted<>(model.model, model.itemWeight));
             }
-            this.totalWeight = sum;
+            this.models = WeightedList.of(entries);
+            this.baseModel = baseModel;
         }
 
-        public static final class WeightedModel extends WeightedEntry.IntrusiveBase {
+        public static final class WeightedModel {
             public final SpecialRenderModel model;
             public final int itemWeight;
 
             public WeightedModel(SpecialRenderModel model, int weight) {
-                super(weight);
                 this.model = model;
                 this.itemWeight = weight;
             }
         }
 
         public WeightedModel getModel(RandomSource random) {
-            return WeightedRandom.getWeightedItem(models, random.nextInt(totalWeight)).orElse(models.get(0));
+            SpecialRenderModel picked = models.getRandomOrThrow(random);
+            return new WeightedModel(picked, 1);
         }
 
         @Override
         public SpecialRenderModel resolve(RandomSource random) {
-            return getModel(random).model.resolve(random);
+            return models.getRandomOrThrow(random).resolve(random);
         }
 
         @Override
         public Object prepare(BlockCtx ctx, RandomSource random) {
-            SpecialRenderModel actual = getModel(random).model;
+            SpecialRenderModel actual = models.getRandomOrThrow(random);
             return new WeightedRenderData(actual, actual.prepare(ctx, random));
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, RenderType layer) {
+        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
             if (data instanceof WeightedRenderData) {
                 WeightedRenderData weighted = (WeightedRenderData) data;
                 weighted.model.renderLayer(ctx, weighted.modelRenderData, layer);
             } else {
-                getModel(ctx.random).model.renderLayer(ctx, data, layer);
+                models.getRandomOrThrow(ctx.random).renderLayer(ctx, data, layer);
             }
         }
 
         @Override
-        public List<net.minecraft.client.renderer.block.model.BakedQuad> getQuads(
-                @Nullable BlockState state,
-                @Nullable Direction side,
-                RandomSource rand
-        ) {
-            return baseModel.getQuads(state, side, rand);
+        public List<BakedQuad> getQuads(Direction side) {
+            return baseModel.getQuads(side);
         }
-
 
         @Override
         public boolean useAmbientOcclusion() {
@@ -109,42 +136,9 @@ public final class SpecialRenderModels {
         }
 
         @Override
-        public boolean isGui3d() {
-            return baseModel.isGui3d();
+        public TextureAtlasSprite baseParticleIcon() {
+            return baseModel.particleIcon();
         }
-
-        @Override
-        public boolean usesBlockLight() {
-            return baseModel.usesBlockLight();
-        }
-
-        @Override
-        public boolean isCustomRenderer() {
-            return baseModel.isCustomRenderer();
-        }
-
-        @Override
-        public TextureAtlasSprite getParticleIcon() {
-            return baseModel.getParticleIcon();
-        }
-
-
-        @Override
-        public ItemOverrides getOverrides() {
-            return baseModel.getOverrides();
-        }
-
-        @Override
-        public ItemTransforms getTransforms() {
-            return baseModel.getTransforms();
-        }
-
-
-
-
-
-
-
     }
 
     public static final class WeightedRenderData implements SpecialRenderData {
@@ -157,7 +151,7 @@ public final class SpecialRenderModels {
         }
 
         @Override
-        public boolean canRenderInLayer(RenderType layer) {
+        public boolean canRenderInLayer(ChunkSectionLayer layer) {
             if (modelRenderData instanceof SpecialRenderData) {
                 return ((SpecialRenderData) modelRenderData).canRenderInLayer(layer);
             }

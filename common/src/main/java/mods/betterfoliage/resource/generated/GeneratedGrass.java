@@ -2,7 +2,7 @@ package mods.betterfoliage.resource.generated;
 
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -10,25 +10,25 @@ import java.io.IOException;
 import java.util.Objects;
 
 public class GeneratedGrass {
-    public final ResourceLocation baseSprite;
+    public final Identifier baseSprite;
     public final boolean isSnowed;
     public final Sprites.Atlas atlas;
 
     public GeneratedGrass(String sprite, boolean isSnowed) {
-        this(ResourceLocation.parse(sprite), isSnowed);
+        this(Identifier.parse(sprite), isSnowed);
     }
 
-    public GeneratedGrass(ResourceLocation baseSprite, boolean isSnowed) {
+    public GeneratedGrass(Identifier baseSprite, boolean isSnowed) {
         this(baseSprite, isSnowed, Sprites.Atlas.BLOCKS);
     }
 
-    public GeneratedGrass(ResourceLocation baseSprite, boolean isSnowed, Sprites.Atlas atlas) {
+    public GeneratedGrass(Identifier baseSprite, boolean isSnowed, Sprites.Atlas atlas) {
         this.baseSprite = baseSprite;
         this.isSnowed = isSnowed;
         this.atlas = atlas;
     }
 
-    public ResourceLocation register(ResourceGeneration.GeneratedTexturePack pack) {
+    public Identifier register(ResourceGeneration.GeneratedTexturePack pack) {
         return pack.register(atlas, this, this::draw);
     }
 
@@ -67,7 +67,7 @@ public class GeneratedGrass {
         }
     }
 
-    public GeneratedGrass copy(ResourceLocation baseSprite, boolean isSnowed, Sprites.Atlas atlas) {
+    public GeneratedGrass copy(Identifier baseSprite, boolean isSnowed, Sprites.Atlas atlas) {
         return new GeneratedGrass(baseSprite, isSnowed, atlas);
     }
 

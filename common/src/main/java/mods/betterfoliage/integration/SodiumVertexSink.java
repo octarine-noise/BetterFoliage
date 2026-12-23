@@ -2,7 +2,7 @@ package mods.betterfoliage.integration;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
-import net.caffeinemc.mods.sodium.client.render.frapi.mesh.MutableQuadViewImpl;
+import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
 
 /**
  * Collects the quads of Better Foliage models and passes them to the Sodium block renderer.
@@ -57,6 +57,17 @@ public class SodiumVertexSink implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer setColor(int argb) {
+        this.color = argb;
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setLineWidth(float width) {
+        return this;
+    }
+
+    @Override
     public VertexConsumer setColor(int red, int green, int blue, int alpha) {
         this.color = (alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | (blue & 0xFF);
         return this;
@@ -92,12 +103,11 @@ public class SodiumVertexSink implements VertexConsumer {
         }
     }
 
-    /** Colors are ARGB, with the shading already applied */
     private void emit(float x, float y, float z, int color, float u, float v, int light) {
-        quad.pos(vertexIdx, x, y, z);
-        quad.color(vertexIdx, color);
-        quad.uv(vertexIdx, u, v);
-        quad.lightmap(vertexIdx, light);
+        quad.setPos(vertexIdx, x, y, z);
+        quad.setColor(vertexIdx, color);
+        quad.setUV(vertexIdx, u, v);
+        quad.setLight(vertexIdx, light);
         if (++vertexIdx == 4) {
             vertexIdx = 0;
             renderer.betterfoliage$bufferQuad(quad, material);

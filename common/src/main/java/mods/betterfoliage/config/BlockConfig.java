@@ -9,7 +9,7 @@ import mods.betterfoliage.config.match.parser.ParseException;
 import mods.betterfoliage.config.match.parser.TokenMgrError;
 import mods.betterfoliage.util.Misc;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 
 import java.util.ArrayList;
@@ -26,8 +26,8 @@ public class BlockConfig extends Misc.HasLogger {
 
     public void readConfig(ResourceManager manager) {
         List<ParseTree.Node.MatchAll> collected = new ArrayList<>();
-        for (Map.Entry<ResourceLocation, Resource> entry : manager.listResources("config/betterfoliage", path -> path.getPath().endsWith(".rules")).entrySet()) {
-            ResourceLocation configLocation = entry.getKey();
+        for (Map.Entry<Identifier, Resource> entry : manager.listResources("config/betterfoliage", path -> path.getPath().endsWith(".rules")).entrySet()) {
+            Identifier configLocation = entry.getKey();
             try (InputStream stream = entry.getValue().open()) {
                 BlockConfigParser parser = new BlockConfigParser(stream);
                 parser.configFile = Misc.stripStart(configLocation, "config/betterfoliage/").toString();
@@ -43,7 +43,7 @@ public class BlockConfig extends Misc.HasLogger {
         this.rules = collected;
     }
 
-    public List<ParseTree.Node.MatchAll> parseError(Throwable e, ResourceLocation location) {
+    public List<ParseTree.Node.MatchAll> parseError(Throwable e, Identifier location) {
         String message = "Error parsing block config " + location + ": " + e.getMessage();
         logger.log(Level.ERROR, message);
         detailLogger.log(Level.ERROR, message);

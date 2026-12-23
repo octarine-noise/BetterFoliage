@@ -9,8 +9,7 @@ import mods.betterfoliage.event.TextureStitchEvent;
 import mods.betterfoliage.mixin.SpriteSourcesAccessor;
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
-import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.apache.logging.log4j.Logger;
@@ -32,7 +31,7 @@ public final class BetterFoliageSpriteSource implements SpriteSource {
 
     private static final Logger LOGGER = BetterFoliageMod.logger(BetterFoliageSpriteSource.class);
 
-    private static SpriteSourceType type;
+    private static boolean registered;
 
     private final Sprites.Atlas atlas;
 
@@ -41,20 +40,21 @@ public final class BetterFoliageSpriteSource implements SpriteSource {
     }
 
     public static synchronized void register() {
-        if (type == null) {
-            type = new SpriteSourceType(CODEC);
-            SpriteSourcesAccessor.getTypes().put(ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "sprites"), type);
+        if (!registered) {
+            SpriteSourcesAccessor.betterfoliage$getIdMapper().put(
+                    Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "sprites"), CODEC);
+            registered = true;
         }
     }
 
     @Override
     public void run(ResourceManager resourceManager, Output output) {
-        Set<ResourceLocation> sprites = new LinkedHashSet<>();
+        Set<Identifier> sprites = new LinkedHashSet<>();
         BetterFoliageMod.bus.post(new TextureStitchEvent.Pre(atlas, sprites));
 
         int added = 0;
-        for (ResourceLocation sprite : sprites) {
-            ResourceLocation file = atlas.file(sprite);
+        for (Identifier sprite : sprites) {
+            Identifier file = atlas.file(sprite);
             byte[] generated = BetterFoliage.generatedPack.resources.get(file);
             if (generated != null) {
                 output.add(sprite, new Resource(BetterFoliage.generatedPack, () -> new ByteArrayInputStream(generated)));
@@ -73,7 +73,7 @@ public final class BetterFoliageSpriteSource implements SpriteSource {
     }
 
     @Override
-    public SpriteSourceType type() {
-        return type;
+    public MapCodec<? extends SpriteSource> codec() {
+        return CODEC;
     }
 }

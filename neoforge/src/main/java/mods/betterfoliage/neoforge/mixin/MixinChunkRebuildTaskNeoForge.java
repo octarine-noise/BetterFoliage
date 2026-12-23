@@ -1,34 +1,58 @@
 package mods.betterfoliage.neoforge.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.VertexSorting;
 import mods.betterfoliage.render.pipeline.Layers;
-import net.minecraft.client.renderer.RenderType;
+import mods.betterfoliage.render.pipeline.RenderCtxBase;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SectionBufferBuilderPack;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.chunk.SectionCompiler;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
-import net.neoforged.neoforge.client.model.data.ModelData;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
+import java.util.Map;
 
-/**
- * Adds the extra layers a block needs at the current position to the layers the chunk builder renders it in.
- */
 @Mixin(SectionCompiler.class)
 public class MixinChunkRebuildTaskNeoForge {
 
-    private static final String getRenderTypes = "Lnet/minecraft/client/resources/model/BakedModel;getRenderTypes(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/util/RandomSource;Lnet/neoforged/neoforge/client/model/data/ModelData;)Lnet/neoforged/neoforge/client/ChunkRenderTypeSet;";
+    private static final String COMPILE = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;";
 
-    @Redirect(method = "compile*", at = @At(value = "INVOKE", target = getRenderTypes))
-    private ChunkRenderTypeSet onGetRenderTypes(BakedModel model, BlockState state, RandomSource random, ModelData modelData) {
-        ChunkRenderTypeSet original = model.getRenderTypes(state, random, modelData);
-        List<RenderType> extraLayers = Layers.getExtraLayers(state);
-        if (extraLayers.isEmpty()) {
-            return original;
-        }
-        return ChunkRenderTypeSet.union(original, ChunkRenderTypeSet.of(extraLayers));
+    @Unique
+    private static final ThreadLocal<RandomSource> betterfoliage$random = ThreadLocal.withInitial(RandomSource::create);
+
+    @Redirect(
+            method = COMPILE,
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;",
+                    ordinal = 0
+            )
+    )
+    private BlockState onStartBlockRender(RenderSectionRegion region, BlockPos pos) {
+        RenderCtxBase.reset(region, Minecraft.getInstance().getBlockRenderer(), pos.immutable(), betterfoliage$random.get());
+        return region.getBlockState(pos);
+    }
+
+    @Inject(method = COMPILE, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V", shift = At.Shift.AFTER))
+    private void onEndBlockRender(
+            SectionPos sectionPos, RenderSectionRegion region, VertexSorting vertexSorting, SectionBufferBuilderPack buffers,
+            List<?> additionalRenderers,
+            CallbackInfoReturnable<SectionCompiler.Results> cir,
+            @Local(ordinal = 2) BlockPos pos,
+            @Local Map<ChunkSectionLayer, BufferBuilder> startedLayers
+    ) {
+        Layers.renderExtraLayers(region, pos, startedLayers, buffers);
     }
 }

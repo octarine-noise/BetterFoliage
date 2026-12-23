@@ -25,9 +25,9 @@ import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 
 import java.io.IOException;
@@ -48,7 +48,7 @@ public final class Grass {
 
         @Override
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx, Map<String, String> params) {
-            ResourceLocation texture = location(params, "texture");
+            Identifier texture = location(params, "texture");
             if (texture == null) {
                 return;
             }
@@ -72,19 +72,19 @@ public final class Grass {
     }
 
     public static final class StandardGrassKey extends HalfBaked.HalfBakedWrapperKey {
-        public final ResourceLocation sprite;
+        public final Identifier sprite;
         public final int tintIndex;
         public final Quads.Color avgColor;
         public final boolean noConnect;
 
-        public StandardGrassKey(ResourceLocation sprite, int tintIndex, Quads.Color avgColor, boolean noConnect) {
+        public StandardGrassKey(Identifier sprite, int tintIndex, Quads.Color avgColor, boolean noConnect) {
             this.sprite = sprite;
             this.tintIndex = tintIndex;
             this.avgColor = avgColor;
             this.noConnect = noConnect;
         }
 
-        public StandardGrassKey copy(ResourceLocation sprite, int tintIndex, Quads.Color avgColor, boolean noConnect) {
+        public StandardGrassKey copy(Identifier sprite, int tintIndex, Quads.Color avgColor, boolean noConnect) {
             return new StandardGrassKey(sprite, tintIndex, avgColor, noConnect);
         }
 
@@ -132,7 +132,7 @@ public final class Grass {
         }
 
         @Override
-        public boolean canRenderInLayer(RenderType layer) {
+        public boolean canRenderInLayer(ChunkSectionLayer layer) {
             if (connectedGrassIdx != null && layer == Layers.connectedGrass) {
                 return true;
             }
@@ -185,7 +185,7 @@ public final class Grass {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, RenderType layer) {
+        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
             if (data instanceof GrassRenderData) {
                 GrassRenderData renderData = (GrassRenderData) data;
                 if (renderData.connectedGrassIdx != null) {
@@ -213,7 +213,7 @@ public final class Grass {
 
         private static final SpriteSetDelegate grassTuftSprites = new SpriteSetDelegate(
                 Sprites.Atlas.BLOCKS,
-                idx -> ResourceLocation.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_grass_long_" + idx)
+                idx -> Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "blocks/better_grass_long_" + idx)
         );
 
         private static final Caching.LazyInvalidatable<TuftMeshes.TuftShapeKey[]> grassTuftShapes =
@@ -266,7 +266,7 @@ public final class Grass {
                 BetterFoliage.modelManager.lazy(() -> {
                     List<HalfBakedQuad>[] result = new List[64];
                     for (int i = 0; i < 64; i++) {
-                        result[i] = TuftMeshes.fullCubeTextured(ResourceLocation.parse("block/snow"), -1);
+                        result[i] = TuftMeshes.fullCubeTextured(Identifier.parse("block/snow"), -1);
                     }
                     return result;
                 });

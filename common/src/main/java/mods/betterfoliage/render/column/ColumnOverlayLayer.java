@@ -191,7 +191,7 @@ public final class ColumnOverlayLayer {
                 BlockContext.BlockCtx neighbor = ctx.offset(dir);
                 BlockState neighborState = neighbor.getState();
                 if (getColumnKey(neighborState) != null
-                        || !neighborState.isSolidRender(neighbor.getWorld(), neighbor.getPos())) {
+                        || !neighborState.isSolidRender()) {
                     return false;
                 }
             }

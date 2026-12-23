@@ -4,14 +4,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mods.betterfoliage.chunk.BlockContext;
 import mods.betterfoliage.model.HalfBaked.HalfBakedQuad;
+import mods.betterfoliage.model.Quads;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
-
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.block.state.BlockState;
 
 public class RenderCtxVanilla extends RenderCtxBase {
 
@@ -42,17 +42,18 @@ public class RenderCtxVanilla extends RenderCtxBase {
     @Override
     public void renderQuad(HalfBakedQuad quad) {
         vertexLighter.updateLightmapAndColor(quad, lightingData);
+        // Baked quads carry no vertex colour, so apply the quad's own colour (the same on all corners) here
+        Quads.Color color = quad.raw.verts[0].color;
         buffer.putBulkData(
                 matrixStack.last(),
                 quad.baked,
                 lightingData.colorMultiplier,
-                lightingData.tint[0],
-                lightingData.tint[1],
-                lightingData.tint[2],
+                lightingData.tint[0] * color.red / 255.0f,
+                lightingData.tint[1] * color.green / 255.0f,
+                lightingData.tint[2] * color.blue / 255.0f,
                 1.0f,
                 lightingData.packedLight,
-                combinedOverlay,
-                true);
+                combinedOverlay);
     }
 
     public static boolean render(
@@ -68,7 +69,7 @@ public class RenderCtxVanilla extends RenderCtxBase {
             long seed,
             int combinedOverlay,
             boolean smooth,
-            RenderType layer) {
+            ChunkSectionLayer layer) {
         BlockContext.BasicBlockCtx blockCtx = new BlockContext.BasicBlockCtx(world, pos);
         RenderCtxVanilla ctx = new RenderCtxVanilla(
                 renderer, blockCtx, buffer, combinedOverlay, matrixStack, checkSides, random, seed, smooth);

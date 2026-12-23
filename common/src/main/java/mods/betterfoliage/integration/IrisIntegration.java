@@ -86,7 +86,14 @@ public final class IrisIntegration {
             func.run();
         } finally {
             try {
+                // Iris 1.10 restoreBlock only restores while lastBlockId is set. After the first
+                // restore it stays -1, so later overrides leak into the next geometry of this block.
+                // Grass blocks are cutout in 1.21.11, so connected grass is emitted after the tufts.
                 restoreBlock.invoke(renderer);
+                @SuppressWarnings("unchecked")
+                Object2IntMap<BlockState> ids = (Object2IntMap<BlockState>) getBlockStateIds.invoke(renderingSettings);
+                int restoredId = ids != null && ids.containsKey(actualState) ? ids.getInt(actualState) : -1;
+                overrideBlock.invoke(renderer, restoredId);
             } catch (Throwable e) {
                 LOGGER.log(Level.WARN, "Could not restore Iris block ID", e);
             }

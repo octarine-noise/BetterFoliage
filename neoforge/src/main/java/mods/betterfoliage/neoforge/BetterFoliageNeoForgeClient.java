@@ -28,6 +28,7 @@ final class BetterFoliageNeoForgeClient {
     }
 
     private static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.registerCategory(BetterFoliageMod.KEY_CATEGORY);
         event.register(BetterFoliageMod.configKey);
     }
 

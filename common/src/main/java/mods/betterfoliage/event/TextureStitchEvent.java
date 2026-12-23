@@ -2,7 +2,7 @@ package mods.betterfoliage.event;
 
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.Set;
 
@@ -19,9 +19,9 @@ public abstract class TextureStitchEvent {
      */
     public static class Pre extends TextureStitchEvent {
         private final Sprites.Atlas atlas;
-        private final Set<ResourceLocation> sprites;
+        private final Set<Identifier> sprites;
 
-        public Pre(Sprites.Atlas atlas, Set<ResourceLocation> sprites) {
+        public Pre(Sprites.Atlas atlas, Set<Identifier> sprites) {
             this.atlas = atlas;
             this.sprites = sprites;
         }
@@ -35,7 +35,7 @@ public abstract class TextureStitchEvent {
             return this.atlas == atlas;
         }
 
-        public boolean addSprite(ResourceLocation sprite) {
+        public boolean addSprite(Identifier sprite) {
             return sprites.add(sprite);
         }
     }

@@ -6,9 +6,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
   "client": [
-    "MixinBlockModelRenderer",
-    "MixinChunkRebuildTaskFabric",
-    "MixinIndigoTerrainRenderContext"
+    "MixinIndigoTerrainRenderContext",
+    "MixinModelManagerDiscovery"
   ],
   "server": [],
   "injectors": {
