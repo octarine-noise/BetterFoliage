@@ -1,0 +1,3 @@
+[submodule "OctarineLib"]
+	path = OctarineLib
+	url = https://github.com/octarine-noise/OctarineLib.git
