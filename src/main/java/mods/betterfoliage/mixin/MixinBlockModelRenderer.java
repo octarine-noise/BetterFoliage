@@ -2,7 +2,7 @@ package mods.betterfoliage.mixin;
 
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
-import mods.betterfoliage.model.SpecialRenderModel;
+import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.render.pipeline.RenderCtxVanilla;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.renderer.BlockModelRenderer;

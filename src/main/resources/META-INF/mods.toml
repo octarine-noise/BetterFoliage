@@ -1,12 +1,13 @@
-modLoader="kotlinforforge"
-loaderVersion="[1,)"
+modLoader="javafml"
+loaderVersion="[36,)"
 issueTrackerURL="https://github.com/octarine-noise/BetterFoliage/issues"
 license="MIT"
 [[mods]]
     modId="betterfoliage"
-    version="${version}"
+    version="${mcVersion}-${version}"
     displayName="Better Foliage"
-    authors="octarine-noise"
+    authors="Astryxion, octarine-noise"
+    logoFile="logo.png"
     description='''
 Leafier leaves and grassier grass.
     '''

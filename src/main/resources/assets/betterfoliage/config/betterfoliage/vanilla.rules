@@ -51,7 +51,7 @@ match block.name.matches("minecraft:sand", "minecraft:red_sand") setParam("type"
 
 // Cactus, Lilypad, Netherrack
 match block.name.matches("minecraft:cactus") setParam("type", "cactus") end
-match block.name.matches("minecraft:lilypad") setParam("type", "lilypad") end
+match block.name.matches("minecraft:lily_pad") setParam("type", "lilypad") end
 match block.name.matches("minecraft:netherrack") setParam("type", "netherrack") end
 
 // Crops

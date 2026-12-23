@@ -1,9 +1,9 @@
 package mods.betterfoliage.mixin;
 
 import mods.betterfoliage.render.lighting.ForgeVertexLighter;
-import mods.betterfoliage.render.lighting.ForgeVertexLighterAccess;
+import mods.betterfoliage.render.lighting.ForgeVertexLighter.ForgeVertexLighterAccess;
 import net.minecraftforge.client.model.pipeline.VertexLighterFlat;
-import org.jetbrains.annotations.NotNull;
+import javax.annotation.Nonnull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,15 +19,15 @@ abstract public class MixinForgeCustomVertexLighting implements ForgeVertexLight
     private static final String updateColor = "Lnet/minecraftforge/client/model/pipeline/VertexLighterFlat;updateColor([F[FFFFFI)V";
     private static final String resetBlockInfo = "Lnet/minecraftforge/client/model/pipeline/VertexLighterFlat;resetBlockInfo()V";
 
-    @NotNull
+    @Nonnull
     public ForgeVertexLighter vertexLighter = this;
 
-    @NotNull
+    @Nonnull
     public ForgeVertexLighter getVertexLighter() {
         return vertexLighter;
     }
 
-    public void setVertexLighter(@NotNull ForgeVertexLighter vertexLighter) {
+    public void setVertexLighter(@Nonnull ForgeVertexLighter vertexLighter) {
         this.vertexLighter = vertexLighter;
     }
 
@@ -38,12 +38,12 @@ abstract public class MixinForgeCustomVertexLighting implements ForgeVertexLight
     protected abstract void updateColor(float[] normal, float[] color, float x, float y, float z, float tint, int multiplier);
 
     @Override
-    public void updateVertexLightmap(@NotNull float[] normal, @NotNull float[] lightmap, float x, float y, float z) {
+    public void updateVertexLightmap(@Nonnull float[] normal, @Nonnull float[] lightmap, float x, float y, float z) {
         updateLightmap(normal, lightmap, x, y, z);
     }
 
     @Override
-    public void updateVertexColor(@NotNull float[] normal, @NotNull float[] color, float x, float y, float z, float tint, int multiplier) {
+    public void updateVertexColor(@Nonnull float[] normal, @Nonnull float[] color, float x, float y, float z, float tint, int multiplier) {
         updateColor(normal, color, x, y, z, tint, multiplier);
     }
 

@@ -12,8 +12,10 @@
     "MixinBlockModelRenderer",
     "MixinClientWorld",
     "MixinModelBakery",
+    "MixinStitcher",
     "MixinForgeBlockModelRenderer",
-    "MixinForgeCustomVertexLighting"
+    "MixinForgeCustomVertexLighting",
+    "MixinWorldRenderer"
   ],
   "server": [
   ],

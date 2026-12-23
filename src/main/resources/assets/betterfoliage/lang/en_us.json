@@ -3,6 +3,19 @@
 
     "betterfoliage.title": "Better Foliage configuration",
 
+    "betterfoliage.gui.save_and_done": "Save & Quit",
+    "betterfoliage.gui.cancel_discard": "Discard Changes",
+    "betterfoliage.gui.quit_config": "Changes Not Saved",
+    "betterfoliage.gui.quit_config_sure": "Are you sure you want to quit editing the config? Changes will not be saved!",
+    "betterfoliage.gui.quit_discard": "Quit & Discard Changes",
+    "betterfoliage.gui.reset_value": "Reset",
+    "betterfoliage.gui.error_cannot_save": "Error!",
+    "betterfoliage.gui.multi_error": "Multiple Issues!",
+    "betterfoliage.gui.error.not_valid_number_int": "Not a valid number! (Integer)",
+    "betterfoliage.gui.error.not_valid_number_double": "Not a valid number! (Double)",
+    "betterfoliage.gui.error.too_large": "Too Large! (Maximum: %s)",
+    "betterfoliage.gui.error.too_small": "Too Small! (Minimum: %s)",
+
     "betterfoliage.global.enabled": "Enable Mod",
     "betterfoliage.global.enabled.tooltip": "If set to false, BetterFoliage will not render anything",
     "betterfoliage.nVidia": "nVidia GPU",

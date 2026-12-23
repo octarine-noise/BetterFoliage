@@ -4,6 +4,9 @@ package mods.betterfoliage.config.match.parser;
 import java.util.List;
 import java.util.LinkedList;
 import mods.betterfoliage.config.match.*;
+import mods.betterfoliage.config.match.Match.MatchMethod;
+import mods.betterfoliage.config.match.ParseTree.ConfigSource;
+import mods.betterfoliage.config.match.ParseTree.Node;
 
 public class BlockConfigParser {
     public String configFile;

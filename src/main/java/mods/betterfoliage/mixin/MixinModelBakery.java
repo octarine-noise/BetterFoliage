@@ -2,8 +2,7 @@ package mods.betterfoliage.mixin;
 
 import mods.betterfoliage.BetterFoliage;
 import mods.betterfoliage.BetterFoliageMod;
-import mods.betterfoliage.resource.discovery.BakeWrapperManager;
-import mods.betterfoliage.resource.discovery.ModelDefinitionsLoadedEvent;
+import mods.betterfoliage.resource.discovery.BakingLifecycle;
 import net.minecraft.client.renderer.model.*;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.profiler.IProfiler;
@@ -28,7 +27,7 @@ abstract public class MixinModelBakery {
     @Inject(method = processLoading, at = @At(value = "INVOKE", target = profilerSection, ordinal = 4))
     void onBeforeTextures(IProfiler profiler, int maxMipmapLevel, CallbackInfo ci) {
         profiler.popPush("betterfoliage");
-        BetterFoliageMod.INSTANCE.getBus().post(new ModelDefinitionsLoadedEvent(ModelBakery.class.cast(this)));
+        BetterFoliageMod.bus.post(new BakingLifecycle.ModelDefinitionsLoadedEvent(ModelBakery.class.cast(this)));
     }
 
     @Redirect(method = getBakedModel, at = @At(value = "INVOKE", target = bakeModel))
@@ -39,6 +38,6 @@ abstract public class MixinModelBakery {
             IModelTransform transform,
             ResourceLocation locationIn
     ) {
-        return BetterFoliage.INSTANCE.getModelManager().onBake(unbaked, bakery, spriteGetter, transform, locationIn);
+        return BetterFoliage.modelManager.onBake(unbaked, bakery, spriteGetter, transform, locationIn);
     }
 }

@@ -1,7 +1,8 @@
 package mods.betterfoliage.mixin;
 
+import com.mojang.blaze3d.vertex.IVertexBuilder;
 import com.mojang.blaze3d.matrix.MatrixStack;
-import mods.betterfoliage.model.SpecialRenderModel;
+import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.render.pipeline.RenderCtxForge;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.renderer.model.IBakedModel;
@@ -34,10 +35,22 @@ public class MixinForgeBlockModelRenderer {
             boolean checkSides,
             Random rand,
             long seed,
-            IModelData modelData
+            IModelData modelData,
+            // arguments of the method being redirected in, needed for its vertex buffer
+            IBlockDisplayReader outerWorld,
+            IBakedModel outerModel,
+            BlockState outerState,
+            BlockPos outerPos,
+            MatrixStack outerMatrixStack,
+            IVertexBuilder buffer,
+            boolean outerCheckSides,
+            Random outerRandom,
+            long outerSeed,
+            int combinedOverlay,
+            IModelData outerModelData
     ) {
         if (model instanceof SpecialRenderModel)
-            return RenderCtxForge.render(lighter, world, (SpecialRenderModel) model, state, pos, matrixStack, checkSides, rand, seed, modelData);
+            return RenderCtxForge.render(lighter, world, (SpecialRenderModel) model, state, pos, matrixStack, checkSides, rand, seed, modelData, buffer);
         else
             return ForgeBlockModelRenderer.render(lighter, world, model, state, pos, matrixStack, checkSides, rand, seed, modelData);
     }
