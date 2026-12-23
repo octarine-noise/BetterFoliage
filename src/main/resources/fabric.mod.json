@@ -1,47 +1,39 @@
 {
   "schemaVersion": 1,
-
   "id": "betterfoliage",
-  "version": "${version}",
+  "version": "${mcVersion}-${version}",
   "name": "Better Foliage",
   "description": "Leafier leaves and grassier grass.",
-  "license": "MIT",
-  "authors": ["octarine-noise"],
-  "contributors": ["Meringue"],
-  "icon": "assets/betterfoliage/icon.png",
+  "authors": [
+    "Astryxion",
+    "octarine-noise"
+  ],
   "contact": {
     "homepage": "https://www.curseforge.com/minecraft/mc-mods/better-foliage",
     "issues": "https://github.com/octarine-noise/BetterFoliage/issues"
   },
-
+  "license": "MIT",
+  "icon": "logo.png",
   "environment": "client",
-  "custom": {
-    "modmenu:clientsideOnly": true
-  },
-
   "entrypoints": {
     "client": [
-      {
-        "adapter": "kotlin",
-        "value": "mods.betterfoliage.BetterFoliage"
-      }
+      "mods.betterfoliage.BetterFoliageMod"
     ],
     "modmenu": [
-      {
-        "adapter": "kotlin",
-        "value": "mods.betterfoliage.integration.ModMenu"
-      }
+      "mods.betterfoliage.integration.ModMenuIntegration"
     ]
   },
-
   "mixins": [
-    "betterfoliage.mixins.json"
+    "betterfoliage.common.mixins.json"
   ],
-
+  "accessWidener": "betterfoliage.accesswidener",
   "depends": {
     "fabricloader": ">=0.11.3",
     "fabric": "*",
-    "fabric-language-kotlin": "*",
-    "minecraft": "1.16.5"
+    "minecraft": "1.16.x"
+  },
+  "suggests": {
+    "cloth-config2": "*",
+    "modmenu": "*"
   }
 }

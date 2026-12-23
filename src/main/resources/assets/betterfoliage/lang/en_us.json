@@ -1,12 +1,25 @@
 {
     "key.betterfoliage.gui": "Open Settings",
-
+    "key.categories.betterfoliage": "Better Foliage",
     "betterfoliage.title": "Better Foliage configuration",
+
+    "betterfoliage.gui.save_and_done": "Save & Quit",
+    "betterfoliage.gui.cancel_discard": "Discard Changes",
+    "betterfoliage.gui.quit_config": "Changes Not Saved",
+    "betterfoliage.gui.quit_config_sure": "Are you sure you want to quit editing the config? Changes will not be saved!",
+    "betterfoliage.gui.quit_discard": "Quit & Discard Changes",
+    "betterfoliage.gui.reset_value": "Reset",
+    "betterfoliage.gui.error_cannot_save": "Error!",
+    "betterfoliage.gui.multi_error": "Multiple Issues!",
+    "betterfoliage.gui.error.not_valid_number_int": "Not a valid number! (Integer)",
+    "betterfoliage.gui.error.not_valid_number_double": "Not a valid number! (Double)",
+    "betterfoliage.gui.error.too_large": "Too Large! (Maximum: %s)",
+    "betterfoliage.gui.error.too_small": "Too Small! (Minimum: %s)",
 
     "betterfoliage.global.enabled": "Enable Mod",
     "betterfoliage.global.enabled.tooltip": "If set to false, BetterFoliage will not render anything",
-    "betterfoliage.global.nVidia": "nVidia GPU",
-    "betterfoliage.global.nVidia.tooltip": "Specify whether you have an nVidia GPU",
+    "betterfoliage.nVidia": "nVidia GPU",
+    "betterfoliage.nVidia.tooltip": "Specify whether you have an nVidia GPU",
 
     "betterfoliage.enabled": "Enable",
     "betterfoliage.enabled.tooltip": "Is this feature enabled?",
@@ -58,6 +71,10 @@
     "betterfoliage.shortGrass.snowEnabled": "Enable under snow",
     "betterfoliage.shortGrass.snowEnabled.tooltip": "Enable on snowed grass blocks?",
 
+    "betterfoliage.connectedGrass": "Connected grass textures",
+    "betterfoliage.connectedGrass.tooltip": "Connected grass textures",
+    "betterfoliage.connectedGrass.enabled": "Enable",
+    "betterfoliage.connectedGrass.enabled.tooltip": "If there is a grass block on top of a dirt block: draw grass top texture on all grass block sides,",
     "betterfoliage.connectedGrass.snowEnabled": "Enable under snow",
     "betterfoliage.connectedGrass.snowEnabled.tooltip": "Enable on snowed grass blocks?",
 
@@ -148,12 +165,8 @@
     "betterfoliage.risingSoul.trailDensity": "Trail density",
     "betterfoliage.risingSoul.trailDensity.tooltip": "Render every Nth previous position in the particle trail",
 
-    "betterfoliage.connectedGrass": "Connected grass textures",
-    "betterfoliage.connectedGrass.enabled": "Enable",
-    "betterfoliage.connectedGrass.enabled.tooltip": "If there is a grass block on top of a dirt block: draw grass top texture on all grass block sides,",
-
     "betterfoliage.roundLogs": "Round Logs",
-    "betterfoliage.roundLogs.tooltip": "Connect round blocks to solid full blocks?",
+    "betterfoliage.roundLogs.tooltip": "Round Logs",
     "betterfoliage.roundLogs.connectSolids": "Connect to solid",
     "betterfoliage.roundLogs.connectSolids.tooltip": "Connect round blocks to solid full blocks?",
     "betterfoliage.roundLogs.connectPerpendicular": "Connect to perpendicular logs",
@@ -171,5 +184,7 @@
     "betterfoliage.roundLogs.zProtection": "Z-Protection",
     "betterfoliage.roundLogs.zProtection.tooltip": "Amount to scale parallel log connection bits to stop Z-fighting (flickering). Try to set it as high as possible without having glitches.",
     "betterfoliage.roundLogs.defaultY": "Default to vertical",
-    "betterfoliage.roundLogs.defaultY.tooltip": "If true, log blocks where the orientation cannot be determined will be rendered as vertical. Otherwise, they will be rendered as cube blocks."
+    "betterfoliage.roundLogs.defaultY.tooltip": "If true, log blocks where the orientation cannot be determined will be rendered as vertical. Otherwise, they will be rendered as cube blocks.",
+    "betterfoliage.roundLogs.plantsOnly": "Plants only",
+    "betterfoliage.roundLogs.plantsOnly.tooltip": "If true, only blocks with plant materials (wood, grass) will be rounded. If false, all column blocks will be rounded, including stone columns."
 }

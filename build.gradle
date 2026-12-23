@@ -1,0 +1,107 @@
+plugins {
+    id 'fabric-loom' version '1.7.4'
+}
+
+version = project.version
+group = project.group
+
+base {
+    archivesName = 'BetterFoliageFabric'
+}
+
+repositories {
+    maven { url = 'https://maven.shedaniel.me/' }
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://api.modrinth.com/maven' }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+configurations {
+    javacc
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mcVersion}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loaderVersion}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabricApiVersion}"
+
+    modCompileOnly("me.shedaniel.cloth:cloth-config-fabric:${clothConfigVersion}") {
+        exclude group: 'net.fabricmc.fabric-api'
+        exclude group: 'net.fabricmc', module: 'fabric-loader'
+    }
+    if (project.findProperty('withoutCloth') != 'true') {
+        modLocalRuntime("me.shedaniel.cloth:cloth-config-fabric:${clothConfigVersion}") {
+            exclude group: 'net.fabricmc.fabric-api'
+            exclude group: 'net.fabricmc', module: 'fabric-loader'
+        }
+    }
+    modCompileOnly("com.terraformersmc:modmenu:${modMenuVersion}") {
+        transitive = false
+    }
+    modLocalRuntime("com.terraformersmc:modmenu:${modMenuVersion}") {
+        transitive = false
+    }
+
+    modCompileOnly("maven.modrinth:sodium:${sodiumVersion}") { transitive = false }
+    if (project.findProperty('withSodium') == 'true') {
+        modLocalRuntime("maven.modrinth:sodium:${sodiumVersion}") { transitive = false }
+    }
+
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+
+    javacc 'net.java.dev.javacc:javacc:7.0.10'
+}
+
+def javaccOutput = file("$buildDir/generated/javacc")
+
+tasks.register('generateBlockConfigParser', JavaExec) {
+    inputs.file 'src/main/javacc/BlockConfig.jj'
+    outputs.dir javaccOutput
+    classpath = configurations.javacc
+    mainClass = 'javacc'
+    args '-STATIC=false',
+            "-OUTPUT_DIRECTORY=${javaccOutput}/mods/betterfoliage/config/match/parser",
+            file('src/main/javacc/BlockConfig.jj').absolutePath
+}
+
+sourceSets.main.java.srcDir javaccOutput
+compileJava.dependsOn 'generateBlockConfigParser'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 8
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/betterfoliage.accesswidener')
+    mixin {
+        defaultRefmapName = 'betterfoliage.refmap.json'
+    }
+    runs {
+        client {
+            runDir 'run'
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcVersion', mcVersion
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version, 'mcVersion': mcVersion
+    }
+}
+
+remapJar {
+    archiveFileName = "BetterFoliageFabric-${mcVersion}-${project.version}.jar"
+}

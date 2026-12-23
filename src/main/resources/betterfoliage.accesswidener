@@ -1,0 +1,18 @@
+accessWidener v1 named
+
+accessible class net/minecraft/client/renderer/texture/Stitcher$Holder
+
+accessible class net/minecraft/client/renderer/block/ModelBlockRenderer$Cache
+accessible field net/minecraft/client/renderer/block/ModelBlockRenderer CACHE Ljava/lang/ThreadLocal;
+accessible field net/minecraft/client/renderer/block/ModelBlockRenderer blockColors Lnet/minecraft/client/color/block/BlockColors;
+
+accessible field net/minecraft/client/renderer/chunk/RenderChunkRegion level Lnet/minecraft/world/level/Level;
+
+accessible field net/minecraft/client/renderer/chunk/ChunkRenderDispatcher$CompiledChunk hasBlocks Ljava/util/Set;
+accessible field net/minecraft/client/renderer/chunk/ChunkRenderDispatcher$CompiledChunk hasLayer Ljava/util/Set;
+accessible field net/minecraft/client/renderer/chunk/ChunkRenderDispatcher$CompiledChunk isCompletelyEmpty Z
+
+accessible field net/minecraft/client/renderer/block/model/BlockModel parent Lnet/minecraft/client/renderer/block/model/BlockModel;
+accessible field net/minecraft/client/renderer/block/model/BlockModel parentLocation Lnet/minecraft/resources/ResourceLocation;
+
+accessible field net/minecraft/client/renderer/texture/TextureAtlasSprite mainImage [Lcom/mojang/blaze3d/platform/NativeImage;

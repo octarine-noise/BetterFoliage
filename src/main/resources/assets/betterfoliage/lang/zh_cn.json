@@ -3,8 +3,8 @@
 
   "betterfoliage.global.enabled": "模组使用",
   "betterfoliage.global.enabled.tooltip": "如果关闭,BetterFoliage不会呈现任何东西",
-  "betterfoliage.global.nVidia": "nVidia GPU",
-  "betterfoliage.global.nVidia.tooltip": "明确你是否有一个nVidia GPU",
+  "betterfoliage.nVidia": "nVidia GPU",
+  "betterfoliage.nVidia.tooltip": "明确你是否有一个nVidia GPU",
 
   "betterfoliage.enabled": "启用",
   "betterfoliage.enabled.tooltip": "要启用这个功能吗?",
@@ -55,6 +55,8 @@
   "betterfoliage.shortGrass.grassEnabled.tooltip": "将这个特性利用到草方块中吗?",
   "betterfoliage.shortGrass.snowEnabled": "使用在雪地里",
   "betterfoliage.shortGrass.snowEnabled.tooltip": "使用到被雪覆盖的草方块中去?",
+  "betterfoliage.shortGrass.saturationThreshold": "饱和度阈值",
+  "betterfoliage.shortGrass.saturationThreshold.tooltip": "色彩饱和度将介于\"无色\"方块(使用生物群系的颜色)和\"有色\"方块(使用材质特定颜色)之间",
 
   "betterfoliage.connectedGrass": "草的纹理的连接",
   "betterfoliage.connectedGrass.tooltip": "使得草方块侧面拥有像顶面的材质",

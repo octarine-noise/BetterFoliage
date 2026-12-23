@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "package": "mods.betterfoliage.mixin",
+  "plugin": "mods.betterfoliage.MixinConnector",
+  "refmap": "betterfoliage.refmap.json",
+  "compatibilityLevel": "JAVA_8",
+  "minVersion": "0.8",
+  "mixins": [
+  ],
+  "client": [
+    "MixinBlock",
+    "MixinBlockState",
+    "MixinBlockModelRenderer",
+    "MixinClientPackSource",
+    "MixinClientWorld",
+    "MixinClientWorldAnimateTick",
+    "MixinIndigoTerrainRenderContext",
+    "MixinMinecraft",
+    "MixinModelBakery",
+    "MixinPackSelectionModel",
+    "MixinReloadableResourceManager",
+    "MixinSodiumBlockOcclusionCache",
+    "MixinSodiumChunkRenderRebuildTask",
+    "MixinSodiumClientWorld",
+    "MixinSodiumLightDataAccess",
+    "MixinStitcher",
+    "MixinTextureAtlas",
+    "MixinVanillaChunkRendererDispatcher",
+    "MixinWorldRenderer"
+  ],
+  "server": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
