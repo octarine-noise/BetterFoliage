@@ -1,0 +1,65 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+legacyForge {
+    mcpVersion = minecraft_version
+    if (file("src/main/resources/META-INF/accesstransformer.cfg").exists()) {
+        accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
+    }
+    parchment {
+        minecraftVersion = parchment_minecraft
+        mappingsVersion = parchment_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xmaxerrs', '5000']
+}
+
+configurations {
+    javacc
+}
+
+dependencies {
+    compileOnly group: 'org.spongepowered', name: 'mixin', version: '0.8.5'
+    implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
+
+    javacc 'net.java.dev.javacc:javacc:7.0.10'
+}
+
+def javaccOutput = layout.buildDirectory.dir('generated/javacc')
+
+def generateBlockConfigParser = tasks.register('generateBlockConfigParser', JavaExec) {
+    inputs.file 'src/main/javacc/BlockConfig.jj'
+    outputs.dir javaccOutput
+    classpath = configurations.javacc
+    mainClass = 'javacc'
+    args '-STATIC=false',
+            "-OUTPUT_DIRECTORY=${javaccOutput.get().asFile}/mods/betterfoliage/config/match/parser",
+            file('src/main/javacc/BlockConfig.jj').absolutePath
+}
+
+sourceSets.main.java.srcDir(javaccOutput)
+tasks.named('compileJava') { dependsOn generateBlockConfigParser }
+tasks.named('sourcesJar') { dependsOn generateBlockConfigParser }
+
+configurations {
+    commonJava {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+    commonResources {
+        canBeResolved = false
+        canBeConsumed = true
+    }
+}
+
+artifacts {
+    commonJava file('src/main/java')
+    commonJava(javaccOutput.get().asFile) {
+        builtBy generateBlockConfigParser
+    }
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+}

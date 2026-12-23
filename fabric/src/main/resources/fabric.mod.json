@@ -1,0 +1,40 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${minecraft_version}-${version}",
+    "name": "${mod_name}",
+    "description": "${description}",
+    "authors": [
+        "Astryxion",
+        "octarine-noise"
+    ],
+    "contact": {
+        "homepage": "https://www.curseforge.com/minecraft/mc-mods/better-foliage",
+        "issues": "https://github.com/octarine-noise/BetterFoliage/issues"
+    },
+    "license": "${license}",
+    "icon": "logo.png",
+    "environment": "client",
+    "entrypoints": {
+        "client": [
+            "mods.betterfoliage.fabric.BetterFoliageFabric"
+        ],
+        "modmenu": [
+            "mods.betterfoliage.fabric.integration.ModMenuIntegration"
+        ]
+    },
+    "mixins": [
+        "${mod_id}.mixins.json",
+        "${mod_id}.fabric.mixins.json"
+    ],
+    "accessWidener": "${mod_id}.accesswidener",
+    "depends": {
+        "fabricloader": ">=${fabric_loader_version}",
+        "fabric-api": "*",
+        "minecraft": "${minecraft_version}",
+        "java": ">=${java_version}"
+    },
+    "suggests": {
+        "modmenu": "*"
+    }
+}

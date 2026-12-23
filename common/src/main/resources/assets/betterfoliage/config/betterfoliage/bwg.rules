@@ -1,0 +1,12 @@
+// Yucca leaves use custom cube models instead of block/leaves
+match isParam("type", "leaf")
+model.matches("biomeswevegone:block/yucca_leaves")
+setParam("texture", model.texture("top"))
+setParam("tint", model.tint("top"))
+end
+
+match isParam("type", "leaf")
+model.matches("biomeswevegone:block/flowering_yucca_leaves", "biomeswevegone:block/ripe_yucca_leaves")
+setParam("texture", model.texture("side"))
+setParam("tint", model.tint("overlay"))
+end

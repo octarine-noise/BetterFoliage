@@ -1,0 +1,3 @@
+// Pine and silver birch logs use custom classes instead of RotatedPillarBlock
+match block.class.extends(classOf("regions_unexplored:pine_log")) setParam("type", "round-log") end
+match block.class.extends(classOf("regions_unexplored:silver_birch_log")) setParam("type", "round-log") end

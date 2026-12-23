@@ -1,0 +1,8 @@
+{
+  "sources": [
+    {
+      "type": "betterfoliage:sprites",
+      "atlas": "particles"
+    }
+  ]
+}
