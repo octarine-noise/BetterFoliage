@@ -7,14 +7,14 @@ import mods.betterfoliage.util.Geometry;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.builders.UVPair;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.FluidState;
 import org.joml.Vector3f;
 
@@ -59,16 +59,15 @@ public final class ColumnFluid {
         FluidState fluid = ctx.state(side).getFluidState();
         if (fluid.isEmpty()) return null;
         FluidState above = ctx.state(new Geometry.Int3(side.getStepX(), 1, side.getStepZ())).getFluidState();
-        if (above.getType().isSame(fluid.getType())) return null;
-        FluidState source = fluid.getType() instanceof FlowingFluid flowing
-                ? flowing.getSource().defaultFluidState()
-                : fluid.getType().defaultFluidState();
+        if (above.getType() == fluid.getType()) return null;
+        // the default state of a fluid is its source
+        FluidState source = fluid.getType().defaultFluidState();
         return new Surface(source, fluid.getOwnHeight());
     }
 
     private static Surface join(Surface first, Surface second) {
         if (first == null) return second;
-        if (second == null || !second.fluid.getType().isSame(first.fluid.getType())) return first;
+        if (second == null || second.fluid.getType() != first.fluid.getType()) return first;
         return first.height >= second.height ? first : second;
     }
 
@@ -103,15 +102,17 @@ public final class ColumnFluid {
 
     private static BakedQuad.MaterialInfo materialOf(FluidState fluid) {
         FluidModel model = Minecraft.getInstance().getModelManager().getFluidStateModelSet().get(fluid);
-        return new BakedQuad.MaterialInfo(model.stillMaterial().sprite(), model.layer(), Sheets.translucentBlockItemSheet(), -1, false, 0);
+        RenderType itemType = Sheets.translucentBlockItemSheet();
+        // fluids are shaded by the capture already, UP keeps the renderer from shading them again
+        return new BakedQuad.MaterialInfo(model.stillMaterial().sprite(), model.layer(), itemType, itemType, itemType, -1, Direction.UP, 0);
     }
 
     /** The log's own position is dark, take the light of the space around it */
     private static int surroundingLight(RenderCtxVanilla ctx) {
         BlockPos pos = ctx.getPos();
-        int light = LevelRenderer.getLightCoords(ctx.getWorld(), pos.above());
+        int light = LightCoordsUtil.getLightCoords(ctx.getWorld(), pos.above());
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            int neighbor = LevelRenderer.getLightCoords(ctx.getWorld(), pos.relative(side));
+            int neighbor = LightCoordsUtil.getLightCoords(ctx.getWorld(), pos.relative(side));
             light = Math.max(light & 0xFFFF, neighbor & 0xFFFF)
                     | Math.max(light & 0xFFFF0000, neighbor & 0xFFFF0000);
         }
@@ -139,9 +140,10 @@ public final class ColumnFluid {
             float v = Mth.lerp(z, Mth.lerp(x, edges[0][0].v, edges[1][0].v), Mth.lerp(x, edges[0][1].v, edges[1][1].v));
             positions[i] = new Vector3f(x, height, z);
             uvs[i] = UVPair.pack(u, v);
-            instance.setColor(i, vertex.color);
+            instance.setBrightness(i, (short) vertex.brightness);
             instance.setLightCoords(i, light);
         }
+        instance.setColor(quad.get(0).color);
         BakedQuad baked = new BakedQuad(
                 positions[0], positions[1], positions[2], positions[3],
                 uvs[0], uvs[1], uvs[2], uvs[3],

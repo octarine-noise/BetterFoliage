@@ -14,6 +14,7 @@ public class SodiumQuadOutput implements BlockQuadOutput {
 
     private SodiumBlockRendererExt renderer;
     private boolean forceOpaque;
+    private final float[] brightness = new float[4];
 
     void begin(SodiumBlockRendererExt renderer, boolean forceOpaque) {
         this.renderer = renderer;
@@ -34,13 +35,14 @@ public class SodiumQuadOutput implements BlockQuadOutput {
         for (int vertex = 0; vertex < 4; vertex++) {
             Vector3fc position = baked.position(vertex);
             long uv = baked.packedUV(vertex);
+            brightness[vertex] = instance.getBrightness(vertex) / 255.0f;
             quad.setPos(vertex, x + position.x(), y + position.y(), z + position.z());
-            quad.setColor(vertex, instance.getColor(vertex));
+            quad.setColor(vertex, instance.getColor());
             quad.setUV(vertex, UVPair.unpackU(uv), UVPair.unpackV(uv));
             quad.setLight(vertex, instance.getLightCoords(vertex));
         }
         quad.cachedSprite(baked.materialInfo().sprite());
         ChunkSectionLayer layer = forceOpaque ? ChunkSectionLayer.SOLID : baked.materialInfo().layer();
-        renderer.betterfoliage$bufferQuad(quad, DefaultMaterials.forChunkLayer(layer));
+        renderer.betterfoliage$bufferQuad(quad, brightness, DefaultMaterials.forChunkLayer(layer));
     }
 }

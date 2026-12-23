@@ -78,7 +78,7 @@ public final class RoundLog {
                 return;
             }
             Direction.Axis axis = getAxis(ctx.blockState);
-            detailLogger.log(Level.INFO, "       axis " + axis + ", sound " + ctx.blockState.getSoundType());
+            detailLogger.log(Level.INFO, "       axis " + axis + ", sound " + ctx.blockState.getSounds());
             if (!MainConfig.Config.roundLogs.plantsOnly.get()
                     || MiscDefaults.isAcceptedRoundLog(ctx.blockState)) {
                 ctx.addReplacement(new StandardRoundLogKey(axis, barkSprite, endSprite));

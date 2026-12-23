@@ -7,7 +7,7 @@ public interface SodiumBlockRendererExt {
 
     MutableQuadViewImpl betterfoliage$beginQuad();
 
-    void betterfoliage$bufferQuad(MutableQuadViewImpl quad, Material material);
+    void betterfoliage$bufferQuad(MutableQuadViewImpl quad, float[] brightness, Material material);
 
     void betterfoliage$setPosOffset(float x, float y, float z);
 }

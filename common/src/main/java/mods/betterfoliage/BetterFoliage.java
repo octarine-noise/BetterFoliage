@@ -12,7 +12,6 @@ import mods.betterfoliage.render.block.vanilla.RoundLog;
 import mods.betterfoliage.render.block.vanilla.Sand;
 import mods.betterfoliage.render.particle.FallingLeaves;
 import mods.betterfoliage.render.particle.LeafParticleRegistry;
-import mods.betterfoliage.resource.BetterFoliageSpriteSource;
 import mods.betterfoliage.resource.discovery.BakingLifecycle.BakeWrapperManager;
 import mods.betterfoliage.resource.discovery.BlockTypeCache;
 import mods.betterfoliage.resource.discovery.RuleBasedDiscovery;
@@ -56,7 +55,6 @@ public final class BetterFoliage {
     }
 
     public static void init() {
-        BetterFoliageSpriteSource.register();
         BetterFoliageMod.bus.register(modelManager);
         BetterFoliageMod.bus.register(LeafParticleRegistry.INSTANCE);
 

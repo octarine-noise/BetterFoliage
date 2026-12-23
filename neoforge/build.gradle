@@ -18,7 +18,8 @@ dependencies {
 
     // Optional integrations for the dev client, enabled with -PwithSodium=true or -PwithIris=true
     if (project.findProperty('withSodium') == 'true' || project.findProperty('withIris') == 'true') {
-        devMods("maven.modrinth:sodium:mc${minecraft_version}-${sodium_version.split('\\+')[0]}-neoforge")
+        def (sodiumNumber, sodiumGame) = sodium_version.split('\\+') as List
+        devMods("maven.modrinth:sodium:${sodiumGame}-${sodiumNumber}-neoforge")
     }
     if (project.findProperty('withIris') == 'true') {
         devMods("maven.modrinth:iris:${iris_version}-neoforge")

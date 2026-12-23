@@ -18,6 +18,7 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.resources.model.SimpleModelWrapper;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -205,7 +206,9 @@ public final class HalfBaked {
         ChunkSectionLayer layer = ChunkSectionLayer.byTransparency(sprite.transparency()) == ChunkSectionLayer.SOLID
                 ? ChunkSectionLayer.SOLID
                 : ChunkSectionLayer.CUTOUT;
-        return new BakedQuad.MaterialInfo(sprite, layer, Sheets.cutoutBlockItemSheet(), tintIndex, shade, 0);
+        RenderType itemType = Sheets.cutoutBlockItemSheet();
+        // shading "upwards" means no directional shading
+        return new BakedQuad.MaterialInfo(sprite, layer, itemType, itemType, itemType, tintIndex, shade ? null : Direction.UP, 0);
     }
 
     public static HalfBakedQuad unbake(BakedQuad bakedQuad) {

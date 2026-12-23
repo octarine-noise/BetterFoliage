@@ -44,12 +44,10 @@ public class RenderCtxVanilla extends RenderCtxBase {
         float red = lightingData.tint[0] * color.red / 255.0f;
         float green = lightingData.tint[1] * color.green / 255.0f;
         float blue = lightingData.tint[2] * color.blue / 255.0f;
+        instance.setColor(ARGB.colorFromFloat(1.0f, Math.min(red, 1.0f), Math.min(green, 1.0f), Math.min(blue, 1.0f)));
         for (int vertex = 0; vertex < 4; vertex++) {
-            float brightness = lightingData.colorMultiplier[vertex];
-            instance.setColor(vertex, ARGB.colorFromFloat(1.0f,
-                    Math.min(red * brightness, 1.0f),
-                    Math.min(green * brightness, 1.0f),
-                    Math.min(blue * brightness, 1.0f)));
+            float brightness = Math.max(0.0f, Math.min(lightingData.colorMultiplier[vertex], 1.0f));
+            instance.setBrightness(vertex, (short) Math.round(brightness * 255.0f));
             instance.setLightCoords(vertex, lightingData.packedLight[vertex]);
         }
         output.put(x, y, z, quad.baked, instance);

@@ -41,8 +41,8 @@ public abstract class MixinSodiumBlockRenderer extends AbstractBlockRenderContex
     }
 
     @Override
-    public void betterfoliage$bufferQuad(MutableQuadViewImpl quad, Material material) {
-        bufferQuad(quad, SodiumIntegration.FULL_BRIGHTNESS, material);
+    public void betterfoliage$bufferQuad(MutableQuadViewImpl quad, float[] brightness, Material material) {
+        bufferQuad(quad, brightness, material);
     }
 
     @Override

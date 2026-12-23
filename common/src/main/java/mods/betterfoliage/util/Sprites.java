@@ -5,6 +5,7 @@ import mods.betterfoliage.mixin.SpriteContentsAccessor;
 import mods.betterfoliage.model.Quads;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -22,13 +23,16 @@ public final class Sprites {
     private Sprites() {}
 
     public enum Atlas {
-        BLOCKS(TextureAtlas.LOCATION_BLOCKS),
-        PARTICLES(TextureAtlas.LOCATION_PARTICLES);
+        BLOCKS(TextureAtlas.LOCATION_BLOCKS, AtlasIds.BLOCKS),
+        PARTICLES(TextureAtlas.LOCATION_PARTICLES, AtlasIds.PARTICLES);
 
         public final Identifier resourceId;
 
-        Atlas(Identifier resourceId) {
+        private final Identifier atlasId;
+
+        Atlas(Identifier resourceId, Identifier atlasId) {
             this.resourceId = resourceId;
+            this.atlasId = atlasId;
         }
 
         public Identifier file(Identifier resource) {
@@ -36,7 +40,7 @@ public final class Sprites {
         }
 
         private TextureAtlas atlas() {
-            return (TextureAtlas) Minecraft.getInstance().getTextureManager().getTexture(resourceId);
+            return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(atlasId);
         }
 
         public TextureAtlasSprite get(Identifier location) {

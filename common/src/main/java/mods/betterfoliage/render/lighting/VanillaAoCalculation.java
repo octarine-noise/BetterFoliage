@@ -2,7 +2,7 @@ package mods.betterfoliage.render.lighting;
 
 import mods.betterfoliage.chunk.BlockContext;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -237,7 +237,7 @@ public final class VanillaAoCalculation {
             public final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
             public int getPackedLight() {
-                return LevelRenderer.getLightCoords(LevelRenderer.BrightnessGetter.DEFAULT, world, state, pos);
+                return LightCoordsUtil.getLightCoords(LightCoordsUtil.BrightnessGetter.DEFAULT, world, state, pos);
             }
 
             public float getColorMultiplier() {

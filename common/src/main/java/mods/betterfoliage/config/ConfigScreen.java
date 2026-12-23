@@ -69,9 +69,11 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         pendingTooltip = null;
-        list.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        list.extractRenderState(graphics);
 
         renderTiled(graphics, background, 0, 0, width, list.listTop(), 64, 0.0f);
         renderTiled(graphics, background, 0, list.listBottom(), width, height, 64, 0.0f);
@@ -97,7 +99,7 @@ public class ConfigScreen extends Screen {
                 ? Component.translatable("betterfoliage.gui.save_and_done")
                 : Component.translatable("betterfoliage.gui.error_cannot_save"));
 
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics);
 
         if (pendingTooltip != null) {
             graphics.setTooltipForNextFrame(font, pendingTooltip, mouseX, mouseY);
@@ -105,7 +107,7 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // Drawn in extractRenderState(), around the list
     }
 
@@ -123,11 +125,11 @@ public class ConfigScreen extends Screen {
 
     private void quit() {
         if (!isEdited()) {
-            minecraft.setScreen(parent);
+            minecraft.gui.setScreen(parent);
             return;
         }
-        minecraft.setScreen(new ConfirmScreen(
-                discard -> minecraft.setScreen(discard ? parent : this),
+        minecraft.gui.setScreen(new ConfirmScreen(
+                discard -> minecraft.gui.setScreen(discard ? parent : this),
                 Component.translatable("betterfoliage.gui.quit_config"),
                 Component.translatable("betterfoliage.gui.quit_config_sure"),
                 Component.translatable("betterfoliage.gui.quit_discard"),
@@ -140,7 +142,7 @@ public class ConfigScreen extends Screen {
             row.save();
         }
         saveAction.run();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     private boolean isEdited() {
@@ -178,7 +180,7 @@ public class ConfigScreen extends Screen {
 
     private static void renderTiled(GuiGraphicsExtractor graphics, Identifier texture, int x0, int y0, int x1, int y1, int shade, float vOffset) {
         int tint = 0xFF000000 | (shade << 16) | (shade << 8) | shade;
-        graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x0, y0, (float) x0, y0 + vOffset, x1 - x0, y1 - y0, 32, 32, tint);
+        graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, x0, y0, (float) x0, y0 + vOffset, x1 - x0, y1 - y0, 32, 32, tint);
     }
 
     private static Font font() {
@@ -238,7 +240,8 @@ public class ConfigScreen extends Screen {
         public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
             double mouseX = event.x();
             double mouseY = event.y();
-            if (event.button() == 0 && isMouseOver(mouseX, mouseY)) {
+            // the number of the left button differs between versions, 26.4 counts from 1
+            if (event.isLeftMouse() && isMouseOver(mouseX, mouseY)) {
                 for (int i = 0; i < children().size(); i++) {
                     Row row = children().get(i);
                     if (!(row instanceof CategoryRow)) continue;
@@ -303,13 +306,15 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        public final void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+        public final void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             int top = getY();
             int left = getX();
             int width = getWidth();
             int x = left + depth * INDENT;
             int entryWidth = width - depth * INDENT;
-            renderRow(graphics, top, x, entryWidth, mouseX, mouseY, partialTicks);
+            renderRow(graphics, top, x, entryWidth, mouseX, mouseY);
             boolean mouseInside = mouseX >= x && mouseX <= x + entryWidth
                     && mouseY >= top && mouseY < top + ROW_HEIGHT
                     && screen.list.isMouseOver(mouseX, mouseY);
@@ -319,7 +324,7 @@ public class ConfigScreen extends Screen {
         }
 
         protected abstract void renderRow(GuiGraphicsExtractor graphics, int top, int x, int entryWidth,
-                                          int mouseX, int mouseY, float partialTicks);
+                                          int mouseX, int mouseY);
 
         @Override
         public List<? extends GuiEventListener> children() {
@@ -389,7 +394,7 @@ public class ConfigScreen extends Screen {
 
         @Override
         protected void renderRow(GuiGraphicsExtractor graphics, int top, int x, int entryWidth,
-                                 int mouseX, int mouseY, float partialTicks) {
+                                 int mouseX, int mouseY) {
             labelX = x - 19;
             labelY = top;
             labelWidth = entryWidth + 19;
@@ -410,7 +415,7 @@ public class ConfigScreen extends Screen {
 
         void toggle() {
             expanded = !expanded;
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 0.25f));
             screen.list.refresh();
         }
     }
@@ -452,7 +457,7 @@ public class ConfigScreen extends Screen {
 
         @Override
         protected void renderRow(GuiGraphicsExtractor graphics, int top, int x, int entryWidth,
-                                 int mouseX, int mouseY, float partialTicks) {
+                                 int mouseX, int mouseY) {
             resetButton.active = value != defaultValue;
             resetButton.setY(top);
             toggleButton.setY(top);
@@ -461,8 +466,8 @@ public class ConfigScreen extends Screen {
             resetButton.setX(x + entryWidth - resetButton.getWidth());
             toggleButton.setX(x + entryWidth - 150);
             toggleButton.setWidth(150 - resetButton.getWidth() - 2);
-            resetButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-            toggleButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            resetButton.extractRenderState(graphics);
+            toggleButton.extractRenderState(graphics);
         }
 
         @Override
@@ -547,7 +552,7 @@ public class ConfigScreen extends Screen {
 
         @Override
         protected void renderRow(GuiGraphicsExtractor graphics, int top, int x, int entryWidth,
-                                 int mouseX, int mouseY, float partialTicks) {
+                                 int mouseX, int mouseY) {
             resetButton.active = !String.valueOf(defaultValue).equals(textField.getValue());
             resetButton.setY(top);
             textField.setY(top + 1);
@@ -559,8 +564,8 @@ public class ConfigScreen extends Screen {
             if (screen.list.getFocused() != this || getFocused() != textField) {
                 textField.setFocused(false);
             }
-            resetButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
-            textField.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            resetButton.extractRenderState(graphics);
+            textField.extractRenderState(graphics);
         }
 
         @Override

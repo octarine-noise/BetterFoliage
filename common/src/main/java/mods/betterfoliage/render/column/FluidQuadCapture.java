@@ -1,6 +1,6 @@
 package mods.betterfoliage.render.column;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -21,75 +21,35 @@ import java.util.List;
  * Asks the game's fluid renderer what the still surface of a fluid looks like at a position. This way the textures
  * and colors of lava and modded fluids are right without knowing anything about them.
  */
-final class FluidQuadCapture implements VertexConsumer {
+final class FluidQuadCapture {
 
     static final class Vertex {
         float x, z, u, v;
         int color = -1;
+        int brightness = 255;
     }
 
-    private final List<Vertex> vertices = new ArrayList<>(8);
-    private final BlockPos pos;
-    private Vertex current;
-
-    private FluidQuadCapture(BlockPos pos) {
-        this.pos = pos;
-    }
+    private FluidQuadCapture() {}
 
     /** @return the vertices of the surface quads, with x and z relative to the block */
     static List<Vertex> surfaceOf(BlockAndTintGetter world, BlockPos pos, FluidState fluid) {
-        FluidQuadCapture capture = new FluidQuadCapture(pos);
+        List<Vertex> vertices = new ArrayList<>(8);
+        FluidRenderer.Output capture = (layer, x, y, z, quad, color, brightness, lightCoords) -> {
+            for (int i = 0; i < 4; i++) {
+                Vertex vertex = new Vertex();
+                // the positions of the quad are relative to the block
+                vertex.x = quad.position(i).x();
+                vertex.z = quad.position(i).z();
+                vertex.u = UVPair.unpackU(quad.packedUV(i));
+                vertex.v = UVPair.unpackV(quad.packedUV(i));
+                vertex.color = color;
+                vertex.brightness = brightness;
+                vertices.add(vertex);
+            }
+        };
         new FluidRenderer(Minecraft.getInstance().getModelManager().getFluidStateModelSet()).tesselate(
-                new Pool(world, pos, fluid.createLegacyBlock()), pos, layer -> capture, fluid.createLegacyBlock(), fluid);
-        return capture.vertices;
-    }
-
-    @Override
-    public VertexConsumer addVertex(float x, float y, float z) {
-        current = new Vertex();
-        // the fluid renderer works in chunk section coordinates
-        current.x = x - (pos.getX() & 15);
-        current.z = z - (pos.getZ() & 15);
-        vertices.add(current);
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setColor(int argb) {
-        current.color = argb;
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setColor(int red, int green, int blue, int alpha) {
-        return setColor((alpha & 0xFF) << 24 | (red & 0xFF) << 16 | (green & 0xFF) << 8 | (blue & 0xFF));
-    }
-
-    @Override
-    public VertexConsumer setUv(float u, float v) {
-        current.u = u;
-        current.v = v;
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setUv1(int u, int v) {
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setUv2(int u, int v) {
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setNormal(float x, float y, float z) {
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setLineWidth(float width) {
-        return this;
+                new Pool(world, pos, fluid.createLegacyBlock()), pos, capture, fluid.createLegacyBlock(), fluid);
+        return vertices;
     }
 
     /**

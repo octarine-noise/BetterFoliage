@@ -6,8 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import mods.betterfoliage.BetterFoliage;
 import mods.betterfoliage.BetterFoliageMod;
 import mods.betterfoliage.event.TextureStitchEvent;
-import mods.betterfoliage.mixin.SpriteSourcesAccessor;
 import mods.betterfoliage.util.Sprites;
+import net.minecraft.core.Registry;
+import net.minecraft.core.WritableRegistry;
+import org.apache.logging.log4j.LogManager;
 import net.minecraft.client.renderer.texture.atlas.SpriteSource;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
@@ -29,9 +31,8 @@ public final class BetterFoliageSpriteSource implements SpriteSource {
             Codec.STRING.fieldOf("atlas").forGetter(source -> source.atlas.name().toLowerCase())
     ).apply(instance, name -> new BetterFoliageSpriteSource(Sprites.Atlas.valueOf(name.toUpperCase()))));
 
-    private static final Logger LOGGER = BetterFoliageMod.logger(BetterFoliageSpriteSource.class);
-
-    private static boolean registered;
+    // not BetterFoliageMod.logger, this class is loaded before the mod is set up
+    private static final Logger LOGGER = LogManager.getLogger(BetterFoliageSpriteSource.class);
 
     private final Sprites.Atlas atlas;
 
@@ -39,12 +40,9 @@ public final class BetterFoliageSpriteSource implements SpriteSource {
         this.atlas = atlas;
     }
 
-    public static synchronized void register() {
-        if (!registered) {
-            SpriteSourcesAccessor.betterfoliage$getIdMapper().put(
-                    Identifier.fromNamespaceAndPath(BetterFoliageMod.MOD_ID, "sprites"), CODEC);
-            registered = true;
-        }
+    /** Called while the game fills its sprite source registry. */
+    public static void register(WritableRegistry<MapCodec<? extends SpriteSource>> registry) {
+        Registry.register(registry, BetterFoliageMod.MOD_ID + ":sprites", CODEC);
     }
 
     @Override

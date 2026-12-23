@@ -189,7 +189,7 @@ public abstract class VanillaVertexLighter {
                 }
             });
             lighting.updateBlockTint(quad.baked.materialInfo().tintIndex());
-            if (quad.baked.materialInfo().shade()) {
+            if (quad.baked.materialInfo().shadeDirectionOverride() == null) {
                 lighting.applyDiffuseLighting(face);
             }
         }

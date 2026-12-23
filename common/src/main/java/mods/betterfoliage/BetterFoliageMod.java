@@ -16,7 +16,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.simple.SimpleLogger;
 import org.apache.logging.log4j.util.PropertiesUtil;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.File;
 import java.io.PrintStream;
@@ -40,7 +39,7 @@ public final class BetterFoliageMod {
     public static final KeyMapping.Category KEY_CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath(MOD_ID, "controls"));
     public static final KeyMapping configKey = new KeyMapping(
-            "key.betterfoliage.gui", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F8, KEY_CATEGORY);
+            "key.betterfoliage.gui", InputConstants.KEY_F8, KEY_CATEGORY);
 
     static {
         File logFile = new File("logs/betterfoliage.log");
@@ -78,8 +77,8 @@ public final class BetterFoliageMod {
     /** Called at the end of every client tick. */
     public static void onClientTick(Minecraft client) {
         while (configKey.consumeClick()) {
-            if (client.screen == null) {
-                client.setScreen(createConfigScreen(null));
+            if (client.gui.screen() == null) {
+                client.gui.setScreen(createConfigScreen(null));
             }
         }
     }
@@ -91,7 +90,7 @@ public final class BetterFoliageMod {
             Delegate.saveConfig(config, configFile);
             Minecraft client = Minecraft.getInstance();
             if (client.level != null) {
-                client.levelRenderer.allChanged();
+                client.levelExtractor.allChanged();
             }
         };
         return Delegate.configGuiRoot(config, parent, prefix, background, saveAction);

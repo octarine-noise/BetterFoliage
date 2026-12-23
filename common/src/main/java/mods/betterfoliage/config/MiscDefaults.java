@@ -6,21 +6,23 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
 public final class MiscDefaults {
 
-    /** Sound types of wood and plant stem blocks, these replace the WOOD material of older versions */
-    public static final List<SoundType> ACCEPTED_ROUND_LOG_SOUNDS = ImmutableList.of(
-            SoundType.WOOD,
-            SoundType.STEM,
-            SoundType.NETHER_WOOD,
-            SoundType.CHERRY_WOOD,
-            SoundType.BAMBOO_WOOD,
-            SoundType.GRASS
+    /** Sound sets of wood and plant stem blocks, these replace the WOOD material of older versions */
+    public static final List<ResourceKey<BlockSoundSet>> ACCEPTED_ROUND_LOG_SOUNDS = ImmutableList.of(
+            BlockSoundSets.WOOD,
+            BlockSoundSets.STEM,
+            BlockSoundSets.NETHER_WOOD,
+            BlockSoundSets.CHERRY_WOOD,
+            BlockSoundSets.BAMBOO_WOOD,
+            BlockSoundSets.GRASS
     );
 
     private MiscDefaults() {
@@ -40,6 +42,6 @@ public final class MiscDefaults {
 
     @SuppressWarnings("deprecation")
     public static boolean isAcceptedRoundLog(BlockState state) {
-        return state.is(BlockTags.LOGS) || ACCEPTED_ROUND_LOG_SOUNDS.contains(state.getSoundType());
+        return state.is(BlockTags.LOGS) || state.getSounds().map(ACCEPTED_ROUND_LOG_SOUNDS::contains).orElse(false);
     }
 }

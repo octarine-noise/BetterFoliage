@@ -3,6 +3,7 @@ package mods.betterfoliage.config;
 import mods.betterfoliage.util.Gui;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.I18n;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.LogManager;
@@ -339,7 +340,7 @@ public final class Delegate {
     }
 
     public static Optional<Component[]> optionalTooltip(String key) {
-        return I18n.exists(key + ".tooltip") ? Optional.of(translateTooltip(key)) : Optional.empty();
+        return Language.getInstance().has(key + ".tooltip") ? Optional.of(translateTooltip(key)) : Optional.empty();
     }
 
     public static Component translate(String key) {
