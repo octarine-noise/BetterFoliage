@@ -14,7 +14,6 @@ import java.util.Set;
 public class MixinConnector implements IMixinConfigPlugin {
 
     private final boolean sodium = FabricLoader.getInstance().isModLoaded("sodium");
-    private final boolean indigo = FabricLoader.getInstance().isModLoaded("fabric-renderer-indigo");
 
     @Override
     public void onLoad(String mixinPackage) {
@@ -31,10 +30,7 @@ public class MixinConnector implements IMixinConfigPlugin {
         if (simpleName.startsWith("MixinSodium")) {
             return sodium;
         }
-        if (simpleName.startsWith("MixinIndigo")) {
-            return indigo;
-        }
-        if (simpleName.startsWith("MixinChunkRebuildTask") || simpleName.equals("MixinBlockRenderDispatcher")) {
+        if (simpleName.equals("MixinSectionCompiler")) {
             return !sodium;
         }
         return true;

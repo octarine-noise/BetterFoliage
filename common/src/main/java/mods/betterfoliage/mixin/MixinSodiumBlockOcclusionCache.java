@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = AbstractBlockRenderContext.class, remap = false)
 public abstract class MixinSodiumBlockOcclusionCache {
 
-    @Shadow protected net.minecraft.world.level.BlockAndTintGetter level;
+    @Shadow protected net.minecraft.client.renderer.block.BlockAndTintGetter level;
     @Shadow protected net.minecraft.core.BlockPos pos;
 
     @Inject(method = "shouldDrawSide", at = @At("HEAD"), cancellable = true)

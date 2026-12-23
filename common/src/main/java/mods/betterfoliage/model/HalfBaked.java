@@ -7,7 +7,6 @@ import mods.betterfoliage.model.Quads.Color;
 import mods.betterfoliage.model.Quads.Vertex;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
-import mods.betterfoliage.render.pipeline.Layers;
 import mods.betterfoliage.resource.discovery.BakingLifecycle.ModelBakingContext;
 import mods.betterfoliage.resource.discovery.BakingLifecycle.ModelBakingKey;
 import mods.betterfoliage.util.Geometry;
@@ -15,14 +14,15 @@ import mods.betterfoliage.util.Geometry.Double3;
 import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Collections;
 import net.minecraft.client.model.geom.builders.UVPair;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -70,10 +70,10 @@ public final class HalfBaked {
     }
 
     public static class HalfBakedPartWrapper implements SpecialRenderModel {
-        protected final BlockModelPart baseModel;
+        protected final BlockStateModelPart baseModel;
         protected final List<HalfBakedQuad> baseQuads;
 
-        public HalfBakedPartWrapper(BlockModelPart baseModel) {
+        public HalfBakedPartWrapper(BlockStateModelPart baseModel) {
             this.baseModel = baseModel;
             this.baseQuads = unbakeQuads(baseModel);
         }
@@ -84,11 +84,8 @@ public final class HalfBaked {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
-            BlockState testState = data instanceof BlockState ? (BlockState) data : ctx.getState();
-            if (Layers.isOriginalLayer(testState, layer)) {
-                ctx.renderQuads(baseQuads);
-            }
+        public void render(RenderCtxBase ctx, Object data) {
+            ctx.renderQuads(baseQuads);
         }
 
         @Override
@@ -102,8 +99,13 @@ public final class HalfBaked {
         }
 
         @Override
-        public TextureAtlasSprite baseParticleIcon() {
-            return baseModel.particleIcon();
+        public Material.Baked particleMaterial() {
+            return baseModel.particleMaterial();
+        }
+
+        @Override
+        public int materialFlags() {
+            return baseModel.materialFlags();
         }
     }
 
@@ -120,8 +122,8 @@ public final class HalfBaked {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
-            baseModel.renderLayer(ctx, data, layer);
+        public void render(RenderCtxBase ctx, Object data) {
+            baseModel.render(ctx, data);
         }
 
         @Override
@@ -140,15 +142,20 @@ public final class HalfBaked {
         }
 
         @Override
-        public TextureAtlasSprite baseParticleIcon() {
-            return baseModel.particleIcon();
+        public Material.Baked particleMaterial() {
+            return baseModel.particleMaterial();
+        }
+
+        @Override
+        public int materialFlags() {
+            return baseModel.materialFlags();
         }
     }
 
     public abstract static class HalfBakedWrapperKey extends Misc.HasLogger implements ModelBakingKey {
         @Override
-        public net.minecraft.client.renderer.block.model.BlockStateModel bake(ModelBakingContext ctx) {
-            BlockModelPart baseModel = ctx.getBakedPart();
+        public net.minecraft.client.renderer.block.dispatch.BlockStateModel bake(ModelBakingContext ctx) {
+            BlockStateModelPart baseModel = ctx.getBakedPart();
             return bake(ctx, new HalfBakedPartWrapper(baseModel));
         }
 
@@ -188,9 +195,17 @@ public final class HalfBaked {
         BakedQuad baked = new BakedQuad(
                 positions[0], positions[1], positions[2], positions[3],
                 uvs[0], uvs[1], uvs[2], uvs[3],
-                quad.colorIndex, quad.face(), quad.sprite, applyDiffuseLighting, 0
+                quad.face(), materialOf(quad.sprite, quad.colorIndex, applyDiffuseLighting)
         );
         return new HalfBakedQuad(quad, baked);
+    }
+
+    /** Chunk layer by the sprite's transparency. Better Foliage quads are never rendered as translucent. */
+    private static BakedQuad.MaterialInfo materialOf(TextureAtlasSprite sprite, int tintIndex, boolean shade) {
+        ChunkSectionLayer layer = ChunkSectionLayer.byTransparency(sprite.transparency()) == ChunkSectionLayer.SOLID
+                ? ChunkSectionLayer.SOLID
+                : ChunkSectionLayer.CUTOUT;
+        return new BakedQuad.MaterialInfo(sprite, layer, Sheets.cutoutBlockItemSheet(), tintIndex, shade, 0);
     }
 
     public static HalfBakedQuad unbake(BakedQuad bakedQuad) {
@@ -210,13 +225,13 @@ public final class HalfBaked {
                 verts[2],
                 verts[3],
                 null,
-                bakedQuad.isTinted() ? bakedQuad.tintIndex() : -1,
+                bakedQuad.materialInfo().tintIndex(),
                 bakedQuad.direction()
         );
         return new HalfBakedQuad(unbaked, bakedQuad);
     }
 
-    public static List<HalfBakedQuad> unbakeQuads(BlockModelPart model) {
+    public static List<HalfBakedQuad> unbakeQuads(BlockStateModelPart model) {
         List<HalfBakedQuad> result = new ArrayList<>();
         for (Direction face : Geometry.directionsAndNull) {
             for (BakedQuad quad : model.getQuads(face)) {
@@ -226,7 +241,7 @@ public final class HalfBaked {
         return result;
     }
 
-    public static BlockModelPart bakePart(ModelBakingContext ctx) {
+    public static BlockStateModelPart bakePart(ModelBakingContext ctx) {
         return SimpleModelWrapper.bake(ctx.baker, ctx.location, ctx.transform);
     }
 }

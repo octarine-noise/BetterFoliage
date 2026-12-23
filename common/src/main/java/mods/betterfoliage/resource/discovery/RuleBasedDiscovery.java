@@ -5,7 +5,7 @@ import mods.betterfoliage.config.match.Match;
 import mods.betterfoliage.config.match.ParseTree;
 import mods.betterfoliage.config.match.Rules;
 import mods.betterfoliage.util.Misc;
-import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.resources.model.cuboid.CuboidModel;
 import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
 
@@ -21,7 +21,7 @@ public class RuleBasedDiscovery extends ModelDiscovery.AbstractModelDiscovery {
     @Override
     public void processModel(BakingLifecycle.ModelDiscoveryContext ctx) {
         net.minecraft.client.resources.model.UnbakedModel unbaked = ctx.getUnbaked();
-        if (unbaked instanceof BlockModel) {
+        if (unbaked instanceof CuboidModel) {
             processBlockModel(ctx);
         }
     }

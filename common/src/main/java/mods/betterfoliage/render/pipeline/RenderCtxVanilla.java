@@ -1,79 +1,77 @@
 package mods.betterfoliage.render.pipeline;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import mods.betterfoliage.chunk.BlockContext;
 import mods.betterfoliage.model.HalfBaked.HalfBakedQuad;
 import mods.betterfoliage.model.Quads;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
+/**
+ * Lights the quads of a special model and passes them to a block quad output.
+ * The output picks the chunk layer of each quad from the quad itself.
+ */
 public class RenderCtxVanilla extends RenderCtxBase {
+    private static final ThreadLocal<RandomSource> RANDOM = ThreadLocal.withInitial(RandomSource::create);
 
-    public final ModelBlockRenderer renderer;
-    public final VertexConsumer buffer;
-    public final int combinedOverlay;
-    public final long randomSeed;
-    public final boolean useAO;
+    public final BlockQuadOutput output;
+    /** Position of the block in the coordinates of the output */
+    public final float x, y, z;
+    private final QuadInstance instance = new QuadInstance();
 
-    public RenderCtxVanilla(
-            ModelBlockRenderer renderer,
+    private RenderCtxVanilla(
             BlockContext.BlockCtx blockCtx,
-            VertexConsumer buffer,
-            int combinedOverlay,
-            PoseStack matrixStack,
-            boolean checkSides,
-            RandomSource random,
-            long randomSeed,
-            boolean useAO) {
-        super(blockCtx, matrixStack, checkSides, random);
-        this.renderer = renderer;
-        this.buffer = buffer;
-        this.combinedOverlay = combinedOverlay;
-        this.randomSeed = randomSeed;
-        this.useAO = useAO;
+            BlockQuadOutput output,
+            float x, float y, float z,
+            RandomSource random) {
+        super(blockCtx, true, random);
+        this.output = output;
+        this.x = x;
+        this.y = y;
+        this.z = z;
     }
 
     @Override
     public void renderQuad(HalfBakedQuad quad) {
         vertexLighter.updateLightmapAndColor(quad, lightingData);
-        // Baked quads carry no vertex colour, so apply the quad's own colour (the same on all corners) here
+        // the quad's own colour is the same on all corners
         Quads.Color color = quad.raw.verts[0].color;
-        buffer.putBulkData(
-                matrixStack.last(),
-                quad.baked,
-                lightingData.colorMultiplier,
-                lightingData.tint[0] * color.red / 255.0f,
-                lightingData.tint[1] * color.green / 255.0f,
-                lightingData.tint[2] * color.blue / 255.0f,
-                1.0f,
-                lightingData.packedLight,
-                combinedOverlay);
+        float red = lightingData.tint[0] * color.red / 255.0f;
+        float green = lightingData.tint[1] * color.green / 255.0f;
+        float blue = lightingData.tint[2] * color.blue / 255.0f;
+        for (int vertex = 0; vertex < 4; vertex++) {
+            float brightness = lightingData.colorMultiplier[vertex];
+            instance.setColor(vertex, ARGB.colorFromFloat(1.0f,
+                    Math.min(red * brightness, 1.0f),
+                    Math.min(green * brightness, 1.0f),
+                    Math.min(blue * brightness, 1.0f)));
+            instance.setLightCoords(vertex, lightingData.packedLight[vertex]);
+        }
+        output.put(x, y, z, quad.baked, instance);
     }
 
     public static boolean render(
-            ModelBlockRenderer renderer,
-            BlockAndTintGetter world,
             SpecialRenderModel model,
+            BlockAndTintGetter world,
             BlockState state,
             BlockPos pos,
-            PoseStack matrixStack,
-            VertexConsumer buffer,
-            boolean checkSides,
-            RandomSource random,
-            long seed,
-            int combinedOverlay,
-            boolean smooth,
-            ChunkSectionLayer layer) {
-        BlockContext.BasicBlockCtx blockCtx = new BlockContext.BasicBlockCtx(world, pos);
-        RenderCtxVanilla ctx = new RenderCtxVanilla(
-                renderer, blockCtx, buffer, combinedOverlay, matrixStack, checkSides, random, seed, smooth);
-        model.renderLayer(ctx, specialRenderData.get(), layer);
+            BlockQuadOutput output,
+            float x, float y, float z) {
+        BlockPos blockPos = pos.immutable();
+        long seed = state.getSeed(blockPos);
+        RandomSource random = RANDOM.get();
+        BlockContext.BasicBlockCtx blockCtx = new BlockContext.BasicBlockCtx(world, blockPos);
+
+        random.setSeed(seed);
+        Object data = model.prepare(blockCtx, random);
+        random.setSeed(seed);
+        RenderCtxVanilla ctx = new RenderCtxVanilla(blockCtx, output, x, y, z, random);
+        model.render(ctx, data);
         return ctx.hasRendered;
     }
 }

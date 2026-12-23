@@ -8,12 +8,10 @@ import mods.betterfoliage.config.MainConfig;
 import mods.betterfoliage.model.HalfBaked;
 import mods.betterfoliage.model.HalfBaked.HalfBakedQuad;
 import mods.betterfoliage.model.Quads;
-import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderData;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.model.SpriteSets.SpriteSetDelegate;
 import mods.betterfoliage.model.TuftMeshes;
 import mods.betterfoliage.render.lighting.VanillaVertexLighter.LightingPreferredFace;
-import mods.betterfoliage.render.pipeline.Layers;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
 import mods.betterfoliage.resource.discovery.BakingLifecycle;
 import mods.betterfoliage.resource.discovery.RuleBasedDiscovery.ParametrizedModelDiscovery;
@@ -21,7 +19,6 @@ import mods.betterfoliage.util.Caching;
 import mods.betterfoliage.util.Geometry;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
@@ -42,7 +39,6 @@ public final class Netherrack {
         @Override
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx, Map<String, String> params) {
             ctx.addReplacement(StandardNetherrackKey.INSTANCE);
-            Layers.extendLayers(ctx.blockState.getBlock());
         }
     }
 
@@ -58,17 +54,13 @@ public final class Netherrack {
         }
     }
 
-    public static final class NetherrackRenderData implements SpecialRenderData {
+    public static final class NetherrackRenderData {
         public final Integer tuftIndex;
 
         public NetherrackRenderData(Integer tuftIndex) {
             this.tuftIndex = tuftIndex;
         }
 
-        @Override
-        public boolean canRenderInLayer(ChunkSectionLayer layer) {
-            return tuftIndex != null && layer == Layers.tufts;
-        }
     }
 
     public static final class StandardNetherrackModel extends HalfBaked.HalfBakedSpecialWrapper {
@@ -92,11 +84,11 @@ public final class Netherrack {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
-            super.renderLayer(ctx, data, layer);
+        public void render(RenderCtxBase ctx, Object data) {
+            super.render(ctx, data);
             if (data instanceof NetherrackRenderData) {
                 NetherrackRenderData renderData = (NetherrackRenderData) data;
-                if (renderData.tuftIndex != null && layer == Layers.tufts) {
+                if (renderData.tuftIndex != null) {
                     ctx.vertexLighter = tuftLighting;
                     ctx.renderQuads(netherrackTuftModels.get()[renderData.tuftIndex]);
                 }

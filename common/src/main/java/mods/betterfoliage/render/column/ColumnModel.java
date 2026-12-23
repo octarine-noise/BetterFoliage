@@ -5,11 +5,9 @@ import mods.betterfoliage.model.HalfBaked.HalfBakedQuad;
 import mods.betterfoliage.model.HalfBaked.HalfBakedSpecialWrapper;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.render.lighting.VanillaVertexLighter;
-import mods.betterfoliage.render.pipeline.Layers;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
 import mods.betterfoliage.render.pipeline.RenderCtxVanilla;
 import mods.betterfoliage.util.Geometry.Rotation;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 
@@ -37,16 +35,12 @@ public final class ColumnModel {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
+        public void render(RenderCtxBase ctx, Object data) {
             if (data instanceof ColumnFluid fluid && ctx instanceof RenderCtxVanilla vanilla) {
-                fluid.render(vanilla, layer);
-            }
-            // the other layers are only used for the fluid
-            if (!Layers.isOriginalLayer(ctx.getState(), layer)) {
-                return;
+                fluid.render(vanilla);
             }
             if (!getEnabled()) {
-                super.renderLayer(ctx, data, layer);
+                super.render(ctx, data);
                 return;
             }
 
@@ -55,18 +49,18 @@ public final class ColumnModel {
                 return;
             }
             if (roundLog == ColumnOverlayLayer.ColumnLayerData.NormalRender.INSTANCE) {
-                super.renderLayer(ctx, data, layer);
+                super.render(ctx, data);
                 return;
             }
             if (roundLog == ColumnOverlayLayer.ColumnLayerData.ResolveError.INSTANCE || roundLog == null) {
-                super.renderLayer(ctx, data, layer);
+                super.render(ctx, data);
                 return;
             }
 
             ColumnOverlayLayer.ColumnLayerData.SpecialRender special =
                     (ColumnOverlayLayer.ColumnLayerData.SpecialRender) roundLog;
             if (special.column.getAxis() == null && !getOverlayLayer().getDefaultToY()) {
-                super.renderLayer(ctx, data, layer);
+                super.render(ctx, data);
                 return;
             }
 

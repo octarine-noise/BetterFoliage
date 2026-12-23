@@ -21,7 +21,6 @@ import mods.betterfoliage.util.Collections;
 import mods.betterfoliage.util.Geometry;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
@@ -95,8 +94,8 @@ public final class Cactus {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
-            super.renderLayer(ctx, data, layer);
+        public void render(RenderCtxBase ctx, Object data) {
+            super.render(ctx, data);
             if (data instanceof CactusRenderData) {
                 CactusRenderData renderData = (CactusRenderData) data;
                 ctx.vertexLighter = armLighting[renderData.armSide];

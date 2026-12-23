@@ -5,7 +5,7 @@ issueTrackerURL = "https://github.com/octarine-noise/BetterFoliage/issues"
 
 [[mods]]
 modId = "${mod_id}"
-version = "${minecraft_version}-${version}"
+version = "${minecraft_label}-${version}"
 displayName = "${mod_name}"
 displayURL = "https://www.curseforge.com/minecraft/mc-mods/better-foliage"
 logoFile = "logo.png"

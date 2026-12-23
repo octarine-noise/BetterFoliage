@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "id": "${mod_id}",
-    "version": "${minecraft_version}-${version}",
+    "version": "${minecraft_label}-${version}",
     "name": "${mod_name}",
     "description": "${description}",
     "authors": [
@@ -31,7 +31,7 @@
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",
         "fabric-api": "*",
-        "minecraft": "${minecraft_version}",
+        "minecraft": ">=26.1",
         "java": ">=${java_version}"
     },
     "suggests": {

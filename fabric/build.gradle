@@ -1,10 +1,10 @@
 plugins {
     id 'multiloader-loader'
-    id 'fabric-loom'
+    id 'net.fabricmc.fabric-loom'
 }
 
 base {
-    archivesName = "BetterFoliageFabric-${minecraft_version}"
+    archivesName = "BetterFoliageFabric-${minecraft_label}"
 }
 
 repositories {
@@ -16,34 +16,26 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.layered {
-        officialMojangMappings()
-        parchment("org.parchmentmc.data:parchment-${parchment_minecraft}:${parchment_version}@zip")
-    }
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
     implementation group: 'com.google.code.findbugs', name: 'jsr305', version: '3.0.1'
-    implementation project(":common")
 
-    modCompileOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
-    modLocalRuntime("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
+    compileOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
+    runtimeOnly("com.terraformersmc:modmenu:${mod_menu_version}") { transitive = false }
 
     // Optional integrations, add them to the dev client with -PwithSodium=true or -PwithIris=true
-    modCompileOnly("net.caffeinemc:sodium-fabric:${sodium_version}") { transitive = false }
+    compileOnly("net.caffeinemc:sodium-fabric:${sodium_version}") { transitive = false }
     if (project.findProperty('withSodium') == 'true' || project.findProperty('withIris') == 'true') {
-        modLocalRuntime("net.caffeinemc:sodium-fabric:${sodium_version}") { transitive = false }
+        runtimeOnly("net.caffeinemc:sodium-fabric:${sodium_version}") { transitive = false }
     }
     if (project.findProperty('withIris') == 'true') {
-        modLocalRuntime("maven.modrinth:iris:${iris_version}-fabric") { transitive = false }
+        runtimeOnly("maven.modrinth:iris:${iris_version}-fabric") { transitive = false }
     }
 }
 
 loom {
     if (project(":common").file("src/main/resources/${mod_id}.accesswidener").exists()) {
         accessWidenerPath.set(project(":common").file("src/main/resources/${mod_id}.accesswidener"))
-    }
-    mixin {
-        defaultRefmapName.set("${mod_id}.refmap.json")
     }
     runs {
         client {

@@ -98,7 +98,7 @@ public final class FallingLeaves {
         }
 
         public void handleWorldTick(ClientLevel world) {
-            if (world.getDayTime() >= nextChange) {
+            if (world.getGameTime() >= nextChange) {
                 changeWind(world);
             }
             double changeRate = world.isRaining() ? 0.015 : 0.005;

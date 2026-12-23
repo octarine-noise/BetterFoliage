@@ -4,7 +4,7 @@ import com.google.common.collect.ImmutableList;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -69,23 +69,23 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         pendingTooltip = null;
-        list.renderWidget(graphics, mouseX, mouseY, partialTicks);
+        list.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         renderTiled(graphics, background, 0, 0, width, list.listTop(), 64, 0.0f);
         renderTiled(graphics, background, 0, list.listBottom(), width, height, 64, 0.0f);
         graphics.fillGradient(0, list.listTop(), width, list.listTop() + 4, 0xFF000000, 0x00000000);
         graphics.fillGradient(0, list.listBottom() - 4, width, list.listBottom(), 0x00000000, 0xFF000000);
 
-        graphics.drawCenteredString(font, title, width / 2, 12, -1);
+        graphics.centeredText(font, title, width / 2, 12, -1);
 
         List<Component> errors = errors();
         if (!errors.isEmpty()) {
             graphics.fill(10, 10, 13, 18, 0xFF000000 | ERROR_COLOR);
             graphics.fill(10, 19, 13, 21, 0xFF000000 | ERROR_COLOR);
             String text = errors.size() == 1 ? errors.get(0).getString() : I18n.get("betterfoliage.gui.multi_error");
-            graphics.drawString(font, ChatFormatting.RED + text, 18, 12, -1);
+            graphics.text(font, ChatFormatting.RED + text, 18, 12, -1);
         }
 
         boolean edited = isEdited();
@@ -97,7 +97,7 @@ public class ConfigScreen extends Screen {
                 ? Component.translatable("betterfoliage.gui.save_and_done")
                 : Component.translatable("betterfoliage.gui.error_cannot_save"));
 
-        super.render(graphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
 
         if (pendingTooltip != null) {
             graphics.setTooltipForNextFrame(font, pendingTooltip, mouseX, mouseY);
@@ -105,8 +105,8 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        // Drawn in render(), around the list
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+        // Drawn in extractRenderState(), around the list
     }
 
     @Override
@@ -176,7 +176,7 @@ public class ConfigScreen extends Screen {
         pendingTooltip = result;
     }
 
-    private static void renderTiled(GuiGraphics graphics, Identifier texture, int x0, int y0, int x1, int y1, int shade, float vOffset) {
+    private static void renderTiled(GuiGraphicsExtractor graphics, Identifier texture, int x0, int y0, int x1, int y1, int shade, float vOffset) {
         int tint = 0xFF000000 | (shade << 16) | (shade << 8) | shade;
         graphics.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, texture, x0, y0, (float) x0, y0 + vOffset, x1 - x0, y1 - y0, 32, 32, tint);
     }
@@ -226,12 +226,12 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        protected void renderListBackground(GuiGraphics graphics) {
+        protected void extractListBackground(GuiGraphicsExtractor graphics) {
             renderTiled(graphics, background, getX(), getY(), getRight(), getBottom(), 32, (float) scrollAmount());
         }
 
         @Override
-        protected void renderListSeparators(GuiGraphics graphics) {
+        protected void extractListSeparators(GuiGraphicsExtractor graphics) {
         }
 
         @Override
@@ -303,7 +303,7 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        public final void renderContent(GuiGraphics graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+        public final void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
             int top = getY();
             int left = getX();
             int width = getWidth();
@@ -318,7 +318,7 @@ public class ConfigScreen extends Screen {
             }
         }
 
-        protected abstract void renderRow(GuiGraphics graphics, int top, int x, int entryWidth,
+        protected abstract void renderRow(GuiGraphicsExtractor graphics, int top, int x, int entryWidth,
                                           int mouseX, int mouseY, float partialTicks);
 
         @Override
@@ -388,7 +388,7 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        protected void renderRow(GuiGraphics graphics, int top, int x, int entryWidth,
+        protected void renderRow(GuiGraphicsExtractor graphics, int top, int x, int entryWidth,
                                  int mouseX, int mouseY, float partialTicks) {
             labelX = x - 19;
             labelY = top;
@@ -404,7 +404,7 @@ public class ConfigScreen extends Screen {
                     graphics.fill(ax + 2 + i, ay + i, ax + 3 + i, ay + 9 - i, arrowColor);
                 }
             }
-            graphics.drawString(font(), displayedLabel().getVisualOrderText(), x, top + 5,
+            graphics.text(font(), displayedLabel().getVisualOrderText(), x, top + 5,
                     hovered ? 0xFFE6FE16 : -1);
         }
 
@@ -451,18 +451,18 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        protected void renderRow(GuiGraphics graphics, int top, int x, int entryWidth,
+        protected void renderRow(GuiGraphicsExtractor graphics, int top, int x, int entryWidth,
                                  int mouseX, int mouseY, float partialTicks) {
             resetButton.active = value != defaultValue;
             resetButton.setY(top);
             toggleButton.setY(top);
             toggleButton.setMessage(yesNo(value));
-            graphics.drawString(font(), displayedLabel().getVisualOrderText(), x, top + 5, preferredTextColor());
+            graphics.text(font(), displayedLabel().getVisualOrderText(), x, top + 5, preferredTextColor());
             resetButton.setX(x + entryWidth - resetButton.getWidth());
             toggleButton.setX(x + entryWidth - 150);
             toggleButton.setWidth(150 - resetButton.getWidth() - 2);
-            resetButton.render(graphics, mouseX, mouseY, partialTicks);
-            toggleButton.render(graphics, mouseX, mouseY, partialTicks);
+            resetButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            toggleButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         }
 
         @Override
@@ -493,14 +493,13 @@ public class ConfigScreen extends Screen {
             this.min = min;
             this.max = max;
             this.saveConsumer = saveConsumer;
-            this.textField = new EditBox(font(), 0, 0, 148, 18, Component.empty());
-            this.textField.setMaxLength(999999);
-            this.textField.setFilter(text -> {
-                for (int i = 0; i < text.length(); i++) {
-                    if (allowedChars.indexOf(text.charAt(i)) < 0) return false;
+            this.textField = new EditBox(font(), 0, 0, 148, 18, Component.empty()) {
+                @Override
+                public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+                    return allowedChars.indexOf(event.codepoint()) >= 0 && super.charTyped(event);
                 }
-                return true;
-            });
+            };
+            this.textField.setMaxLength(999999);
             this.textField.setValue(String.valueOf(value));
             this.resetButton = resetButton(button -> textField.setValue(String.valueOf(this.defaultValue)));
         }
@@ -547,12 +546,12 @@ public class ConfigScreen extends Screen {
         }
 
         @Override
-        protected void renderRow(GuiGraphics graphics, int top, int x, int entryWidth,
+        protected void renderRow(GuiGraphicsExtractor graphics, int top, int x, int entryWidth,
                                  int mouseX, int mouseY, float partialTicks) {
             resetButton.active = !String.valueOf(defaultValue).equals(textField.getValue());
             resetButton.setY(top);
             textField.setY(top + 1);
-            graphics.drawString(font(), displayedLabel().getVisualOrderText(), x, top + 5, preferredTextColor());
+            graphics.text(font(), displayedLabel().getVisualOrderText(), x, top + 5, preferredTextColor());
             resetButton.setX(x + entryWidth - resetButton.getWidth());
             textField.setX(x + entryWidth - 148);
             textField.setWidth(148 - resetButton.getWidth() - 4);
@@ -560,8 +559,8 @@ public class ConfigScreen extends Screen {
             if (screen.list.getFocused() != this || getFocused() != textField) {
                 textField.setFocused(false);
             }
-            resetButton.render(graphics, mouseX, mouseY, partialTicks);
-            textField.render(graphics, mouseX, mouseY, partialTicks);
+            resetButton.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+            textField.extractRenderState(graphics, mouseX, mouseY, partialTicks);
         }
 
         @Override

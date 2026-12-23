@@ -9,7 +9,6 @@ import mods.betterfoliage.render.column.ColumnMeshSet;
 import mods.betterfoliage.render.column.ColumnModel;
 import mods.betterfoliage.render.column.ColumnOverlayLayer.ColumnBlockKey;
 import mods.betterfoliage.render.column.ColumnOverlayLayer.ColumnRenderLayer;
-import mods.betterfoliage.render.pipeline.Layers;
 import mods.betterfoliage.resource.discovery.BakingLifecycle;
 import mods.betterfoliage.resource.discovery.RuleBasedDiscovery.ParametrizedModelDiscovery;
 import mods.betterfoliage.util.Caching;
@@ -83,16 +82,15 @@ public final class RoundLog {
             if (!MainConfig.Config.roundLogs.plantsOnly.get()
                     || MiscDefaults.isAcceptedRoundLog(ctx.blockState)) {
                 ctx.addReplacement(new StandardRoundLogKey(axis, barkSprite, endSprite));
-                Layers.extendLayers(ctx.blockState.getBlock());
             }
         }
 
         public static Direction.Axis getAxis(BlockState state) {
             String axis = Misc.tryDefault(null, () -> state.getValue(RotatedPillarBlock.AXIS).toString());
             if (axis == null) {
-                for (Map.Entry<Property<?>, Comparable<?>> entry : state.getValues().entrySet()) {
-                    if ("axis".equals(entry.getKey().getName().toLowerCase())) {
-                        axis = entry.getValue() == null ? null : entry.getValue().toString();
+                for (Property<?> property : state.getProperties()) {
+                    if ("axis".equals(property.getName().toLowerCase())) {
+                        axis = String.valueOf(state.getValue(property));
                         break;
                     }
                 }

@@ -21,7 +21,6 @@ import mods.betterfoliage.resource.generated.GeneratedLeafSprite;
 import mods.betterfoliage.util.Caching;
 import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
@@ -152,9 +151,9 @@ public final class Leaf {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
+        public void render(RenderCtxBase ctx, Object data) {
             ShadersModIntegration.leaves(ctx, true, () -> {
-                super.renderLayer(ctx, data, layer);
+                super.render(ctx, data);
                 if (!MainConfig.Config.enabled.get() || !MainConfig.Config.leaves.enabled.get()) {
                     return;
                 }

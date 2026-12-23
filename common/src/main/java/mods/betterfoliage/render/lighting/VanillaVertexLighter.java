@@ -7,6 +7,8 @@ import mods.betterfoliage.util.Collections;
 import mods.betterfoliage.util.Geometry;
 import mods.betterfoliage.util.Geometry.Double3;
 import net.minecraft.client.color.block.BlockColors;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Direction;
 
 import java.util.function.Function;
@@ -139,7 +141,9 @@ public abstract class VanillaVertexLighter {
                 tint[1] = 1.0f;
                 tint[2] = 1.0f;
             } else {
-                int blockTint = blockColors.getColor(calc.world.getBlockState(calc.blockPos), calc.world, calc.blockPos, tintIndex);
+                BlockState state = calc.world.getBlockState(calc.blockPos);
+                BlockTintSource source = blockColors.getTintSource(state, tintIndex);
+                int blockTint = source == null ? -1 : source.colorInWorld(state, calc.world, calc.blockPos);
                 tint[0] = ((blockTint >> 16) & 255) / 255.0f;
                 tint[1] = ((blockTint >> 8) & 255) / 255.0f;
                 tint[2] = (blockTint & 255) / 255.0f;
@@ -157,7 +161,7 @@ public abstract class VanillaVertexLighter {
         }
 
         public float worldShade(Direction face) {
-            return calc.world.getShade(face, true);
+            return calc.world.cardinalLighting().byFace(face);
         }
 
         public VanillaAoCalculation.VanillaAoCalculator getCalc() {
@@ -184,8 +188,8 @@ public abstract class VanillaVertexLighter {
                     return nearestCornerOnFace(v, face);
                 }
             });
-            lighting.updateBlockTint(quad.baked.tintIndex());
-            if (quad.baked.shade()) {
+            lighting.updateBlockTint(quad.baked.materialInfo().tintIndex());
+            if (quad.baked.materialInfo().shade()) {
                 lighting.applyDiffuseLighting(face);
             }
         }
@@ -221,7 +225,7 @@ public abstract class VanillaVertexLighter {
                     return AoSideHelper.boxCornersDirFromUndir[preferredFace.ordinal()][cornerUndir];
                 }
             });
-            lighting.updateBlockTint(quad.baked.tintIndex());
+            lighting.updateBlockTint(quad.baked.materialInfo().tintIndex());
         }
     }
 
@@ -251,7 +255,7 @@ public abstract class VanillaVertexLighter {
                     return AoSideHelper.boxCornersDirFromUndir[preferredFace.ordinal()][cornerUndir];
                 }
             });
-            lighting.updateBlockTint(quad.baked.tintIndex());
+            lighting.updateBlockTint(quad.baked.materialInfo().tintIndex());
         }
     }
 
@@ -271,7 +275,7 @@ public abstract class VanillaVertexLighter {
                     return nearestCornerOnFace(v, face);
                 }
             });
-            lighting.updateBlockTint(quad.baked.tintIndex());
+            lighting.updateBlockTint(quad.baked.materialInfo().tintIndex());
         }
     }
 
@@ -291,7 +295,7 @@ public abstract class VanillaVertexLighter {
                         return nearestCornerOnFace(v, cardinalFace);
                     }
                 });
-                lighting.updateBlockTint(quad.baked.tintIndex());
+                lighting.updateBlockTint(quad.baked.materialInfo().tintIndex());
                 lighting.applyShade(lighting.worldShade(cardinalFace));
                 return;
             }
@@ -316,7 +320,7 @@ public abstract class VanillaVertexLighter {
                     lighting.colorMultiplier[idx] = (ao1.colorMultiplier + ao2.colorMultiplier) * 0.5f;
                 }
                 if (angleLightingOk) {
-                    lighting.updateBlockTint(quad.baked.tintIndex());
+                    lighting.updateBlockTint(quad.baked.materialInfo().tintIndex());
                     lighting.applyShade((lighting.worldShade(angles.first) + lighting.worldShade(angles.second)) * 0.5f);
                     return;
                 }
@@ -328,7 +332,7 @@ public abstract class VanillaVertexLighter {
                     return nearestCornerOnFace(v, fallbackFace);
                 }
             });
-            lighting.updateBlockTint(quad.baked.tintIndex());
+            lighting.updateBlockTint(quad.baked.materialInfo().tintIndex());
             lighting.applyShade(lighting.worldShade(fallbackFace));
         }
     }

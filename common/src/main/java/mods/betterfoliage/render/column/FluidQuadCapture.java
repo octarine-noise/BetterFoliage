@@ -3,8 +3,9 @@ package mods.betterfoliage.render.column;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
@@ -38,8 +39,8 @@ final class FluidQuadCapture implements VertexConsumer {
     /** @return the vertices of the surface quads, with x and z relative to the block */
     static List<Vertex> surfaceOf(BlockAndTintGetter world, BlockPos pos, FluidState fluid) {
         FluidQuadCapture capture = new FluidQuadCapture(pos);
-        Minecraft.getInstance().getBlockRenderer().renderLiquid(
-                pos, new Pool(world, pos, fluid.createLegacyBlock()), capture, fluid.createLegacyBlock(), fluid);
+        new FluidRenderer(Minecraft.getInstance().getModelManager().getFluidStateModelSet()).tesselate(
+                new Pool(world, pos, fluid.createLegacyBlock()), pos, layer -> capture, fluid.createLegacyBlock(), fluid);
         return capture.vertices;
     }
 
@@ -113,8 +114,8 @@ final class FluidQuadCapture implements VertexConsumer {
         }
 
         @Override
-        public float getShade(Direction direction, boolean shade) {
-            return world.getShade(direction, shade);
+        public CardinalLighting cardinalLighting() {
+            return world.cardinalLighting();
         }
 
         @Override

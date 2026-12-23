@@ -3,8 +3,8 @@ package mods.betterfoliage.config.match;
 import mods.betterfoliage.resource.discovery.RuleBasedDiscovery.RuleProcessingContext;
 import mods.betterfoliage.util.Collections;
 import mods.betterfoliage.util.Misc;
-import net.minecraft.client.renderer.block.model.BlockElementFace;
-import net.minecraft.client.renderer.block.model.BlockModel;
+import net.minecraft.client.resources.model.cuboid.CuboidFace;
+import net.minecraft.client.resources.model.cuboid.CuboidModel;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.resources.Identifier;
 import mods.betterfoliage.mixin.BlockModelAccessor;
@@ -192,9 +192,9 @@ public final class Rules {
                 ParseTree.Node.Value value
         ) {
             UnbakedModel unbaked = ctx.discovery.getUnbaked();
-            Match.Either<Match.MValue<Boolean>, Match.MValue<BlockModel>> model;
-            if (unbaked instanceof BlockModel) {
-                BlockModel blockModel = (BlockModel) unbaked;
+            Match.Either<Match.MValue<Boolean>, Match.MValue<CuboidModel>> model;
+            if (unbaked instanceof CuboidModel) {
+                CuboidModel blockModel = (CuboidModel) unbaked;
                 model = Match.MValue.right(
                         blockModel,
                         "model " + Misc.quoted(String.valueOf(ctx.discovery.modelLocation)),
@@ -276,8 +276,8 @@ public final class Rules {
                 target = Match.asEither((ParseTree.Node.Value.Literal) nodeValue);
             } else if (nodeValue instanceof ParseTree.Node.Value.Texture) {
                 UnbakedModel modelRaw = ctx.discovery.getUnbaked();
-                if (modelRaw instanceof BlockModel) {
-                    BlockModel model = (BlockModel) modelRaw;
+                if (modelRaw instanceof CuboidModel) {
+                    CuboidModel model = (CuboidModel) modelRaw;
                     target = Match.map(
                             Match.asEither((ParseTree.Node.Value.Texture) nodeValue),
                             spriteName -> textureOf(ctx, spriteName),
@@ -291,8 +291,8 @@ public final class Rules {
                 }
             } else if (nodeValue instanceof ParseTree.Node.Value.Tint) {
                 UnbakedModel modelRaw = ctx.discovery.getUnbaked();
-                if (modelRaw instanceof BlockModel) {
-                    BlockModel model = (BlockModel) modelRaw;
+                if (modelRaw instanceof CuboidModel) {
+                    CuboidModel model = (CuboidModel) modelRaw;
                     target = Match.toRight(
                             Match.mapNotNull(
                                     Match.asEither((ParseTree.Node.Value.Tint) nodeValue),
@@ -368,17 +368,17 @@ public final class Rules {
                 return "";
             }
             var material = ctx.discovery.getResolved().getTopTextureSlots().getMaterial(spriteName);
-            return material != null ? material.texture().toString() : "";
+            return material != null ? material.sprite().toString() : "";
         }
 
-        public static Integer tintOf(RuleProcessingContext ctx, BlockModel model, String spriteName) {
+        public static Integer tintOf(RuleProcessingContext ctx, CuboidModel model, String spriteName) {
             net.minecraft.client.resources.model.ResolvedModel resolved = ctx.discovery.getResolved();
             while (resolved != null) {
-                if (resolved.getTopGeometry() instanceof net.minecraft.client.renderer.block.model.SimpleUnbakedGeometry geometry) {
+                if (resolved.getTopGeometry() instanceof net.minecraft.client.resources.model.cuboid.UnbakedCuboidGeometry geometry) {
                     Integer tint = Collections.findFirst(geometry.elements(), element -> Collections.findFirst(
                             element.faces().entrySet(),
                             entry -> {
-                                BlockElementFace face = entry.getValue();
+                                CuboidFace face = entry.getValue();
                                 if (("#" + spriteName).equals(face.texture())) {
                                     return face.tintIndex();
                                 }

@@ -2,11 +2,10 @@ package mods.betterfoliage.model;
 
 import mods.betterfoliage.chunk.BlockContext.BlockCtx;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
-import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.Weighted;
@@ -23,7 +22,7 @@ public final class SpecialRenderModels {
     public interface SpecialRenderModel extends BlockStateModel {
         Object prepare(BlockCtx ctx, RandomSource random);
 
-        void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer);
+        void render(RenderCtxBase ctx, Object data);
 
         default SpecialRenderModel resolve(RandomSource random) {
             return this;
@@ -34,20 +33,14 @@ public final class SpecialRenderModels {
         boolean useAmbientOcclusion();
 
         @Override
-        default void collectParts(RandomSource random, List<BlockModelPart> parts) {
+        default void collectParts(RandomSource random, List<BlockStateModelPart> parts) {
             parts.add(new SpecialModelPart(resolve(random)));
         }
 
-        @Override
-        default TextureAtlasSprite particleIcon() {
-            return baseParticleIcon();
-        }
-
-        TextureAtlasSprite baseParticleIcon();
     }
 
-    /** BlockModelPart view of a special model. Kept separate so particleIcon maps to one intermediary name. */
-    public static final class SpecialModelPart implements BlockModelPart {
+    /** BlockStateModelPart view of a special model */
+    public static final class SpecialModelPart implements BlockStateModelPart {
         private final SpecialRenderModel model;
 
         public SpecialModelPart(SpecialRenderModel model) {
@@ -65,14 +58,13 @@ public final class SpecialRenderModels {
         }
 
         @Override
-        public TextureAtlasSprite particleIcon() {
-            return model.particleIcon();
+        public Material.Baked particleMaterial() {
+            return model.particleMaterial();
         }
-    }
 
-    public interface SpecialRenderData {
-        default boolean canRenderInLayer(ChunkSectionLayer layer) {
-            return false;
+        @Override
+        public int materialFlags() {
+            return model.materialFlags();
         }
     }
 
@@ -116,12 +108,12 @@ public final class SpecialRenderModels {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
+        public void render(RenderCtxBase ctx, Object data) {
             if (data instanceof WeightedRenderData) {
                 WeightedRenderData weighted = (WeightedRenderData) data;
-                weighted.model.renderLayer(ctx, weighted.modelRenderData, layer);
+                weighted.model.render(ctx, weighted.modelRenderData);
             } else {
-                models.getRandomOrThrow(ctx.random).renderLayer(ctx, data, layer);
+                models.getRandomOrThrow(ctx.random).render(ctx, data);
             }
         }
 
@@ -136,26 +128,23 @@ public final class SpecialRenderModels {
         }
 
         @Override
-        public TextureAtlasSprite baseParticleIcon() {
-            return baseModel.particleIcon();
+        public Material.Baked particleMaterial() {
+            return baseModel.particleMaterial();
+        }
+
+        @Override
+        public int materialFlags() {
+            return baseModel.materialFlags();
         }
     }
 
-    public static final class WeightedRenderData implements SpecialRenderData {
+    public static final class WeightedRenderData {
         public final SpecialRenderModel model;
         public final Object modelRenderData;
 
         public WeightedRenderData(SpecialRenderModel model, Object modelRenderData) {
             this.model = model;
             this.modelRenderData = modelRenderData;
-        }
-
-        @Override
-        public boolean canRenderInLayer(ChunkSectionLayer layer) {
-            if (modelRenderData instanceof SpecialRenderData) {
-                return ((SpecialRenderData) modelRenderData).canRenderInLayer(layer);
-            }
-            return false;
         }
 
         @Override

@@ -6,14 +6,13 @@ import mods.betterfoliage.util.Reflection.MethodRef;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import com.mojang.blaze3d.vertex.BufferBuilder;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.BlockGetter;
 
 import java.util.List;
@@ -39,7 +38,7 @@ public final class CommonRefs {
 
     public static final ClassRef<BlockGetter> BlockGetter = new ClassRef<>("net.minecraft.world.level.BlockGetter");
     public static final ClassRef<BlockAndTintGetter> ILightReader =
-            new ClassRef<>("net.minecraft.world.level.BlockAndTintGetter");
+            new ClassRef<>("net.minecraft.client.renderer.block.BlockAndTintGetter");
     public static final ClassRef<BlockState> BlockState = new ClassRef<>("net.minecraft.world.level.block.state.BlockState");
     public static final ClassRef<BlockPos> BlockPos = new ClassRef<>("net.minecraft.core.BlockPos");
     public static final ClassRef<Block> Block = new ClassRef<>("net.minecraft.world.level.block.Block");
@@ -56,12 +55,10 @@ public final class CommonRefs {
     );
     public static final FieldRef<Object> BufferBuilder_sVertexBuilder =
             new FieldRef<>(BufferBuilder, "sVertexBuilder", SVertexBuilder.INSTANCE);
-    public static final ClassRef<BlockRenderDispatcher> BlockRenderDispatcher =
-            new ClassRef<>("net.minecraft.client.renderer.block.BlockRenderDispatcher");
     public static final ClassRef<Identifier> Identifier =
             new ClassRef<>("net.minecraft.resources.Identifier");
     public static final ClassRef<BakedQuad> BakedQuad =
-            new ClassRef<>("net.minecraft.client.renderer.block.model.BakedQuad");
+            new ClassRef<>("net.minecraft.client.resources.model.geometry.BakedQuad");
     public static final ClassRef<ModelBlockRenderer> ModelBlockRenderer =
             new ClassRef<>("net.minecraft.client.renderer.block.ModelBlockRenderer");
 

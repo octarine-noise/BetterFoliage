@@ -16,7 +16,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -59,7 +61,8 @@ public final class Hooks {
             SpecialRenderModel renderModel = getActualRenderModel(world, pos, state, random);
             if (renderModel instanceof LeafBlockModel) {
                 LeafBlockModel leafModel = (LeafBlockModel) renderModel;
-                int blockColor = Minecraft.getInstance().getBlockColors().getColor(state, world, pos, 0);
+                BlockTintSource tintSource = Minecraft.getInstance().getBlockColors().getTintSource(state, 0);
+                int blockColor = tintSource == null ? -1 : tintSource.colorInWorld(state, world, pos);
                 new FallingLeaves.FallingLeafParticle(world, pos, leafModel.getKey(), blockColor, random).addIfValid();
             }
         }
@@ -94,7 +97,7 @@ public final class Hooks {
      * the faces of blocks next to a round log are visible through its rounded corners and are lit
      * from the log's position. Returns -1 if the position is not a round log.
      */
-    public static int getRoundLogLightColor(BlockAndTintGetter world, BlockState renderedState, BlockPos pos) {
+    public static int getRoundLogLightColor(BlockAndLightGetter world, BlockState renderedState, BlockPos pos) {
         if (!isRoundLog(world, pos)) {
             return -1;
         }
@@ -121,7 +124,7 @@ public final class Hooks {
     }
 
     /** Merges the light coming from the neighbours of a position into {sky, block}, reduced by the distance. */
-    private static void addNeighborLight(BlockAndTintGetter world, BlockPos pos, int distance, int[] light, BlockPos.MutableBlockPos neighbor) {
+    private static void addNeighborLight(BlockAndLightGetter world, BlockPos pos, int distance, int[] light, BlockPos.MutableBlockPos neighbor) {
         for (Direction dir : Direction.values()) {
             neighbor.setWithOffset(pos, dir);
             int neighborSky = world.getBrightness(LightLayer.SKY, neighbor);
@@ -152,8 +155,8 @@ public final class Hooks {
             BlockState state,
             RandomSource random
     ) {
-        net.minecraft.client.renderer.block.model.BlockStateModel bakedModel =
-                Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+        net.minecraft.client.renderer.block.dispatch.BlockStateModel bakedModel =
+                Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
         if (!(bakedModel instanceof SpecialRenderModel)) {
             return null;
         }

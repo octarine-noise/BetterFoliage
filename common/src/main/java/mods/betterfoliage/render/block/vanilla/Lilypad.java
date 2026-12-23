@@ -18,7 +18,6 @@ import mods.betterfoliage.resource.discovery.RuleBasedDiscovery.ParametrizedMode
 import mods.betterfoliage.util.Caching;
 import mods.betterfoliage.util.Collections;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
@@ -83,9 +82,9 @@ public final class Lilypad {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
+        public void render(RenderCtxBase ctx, Object data) {
             ctx.checkSides = false;
-            super.renderLayer(ctx, data, layer);
+            super.render(ctx, data);
             if (data instanceof LilypadRenderData) {
                 LilypadRenderData renderData = (LilypadRenderData) data;
                 if (renderData.flowerIdx != null) {

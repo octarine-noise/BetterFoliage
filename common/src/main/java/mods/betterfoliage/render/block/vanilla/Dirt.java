@@ -10,12 +10,10 @@ import mods.betterfoliage.integration.ShadersModIntegration;
 import mods.betterfoliage.model.HalfBaked;
 import mods.betterfoliage.model.HalfBaked.HalfBakedQuad;
 import mods.betterfoliage.model.Quads;
-import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderData;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.model.SpriteSets.SpriteSetDelegate;
 import mods.betterfoliage.model.TuftMeshes;
 import mods.betterfoliage.render.lighting.VanillaVertexLighter.LightingPreferredFace;
-import mods.betterfoliage.render.pipeline.Layers;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
 import mods.betterfoliage.resource.discovery.BakingLifecycle;
 import mods.betterfoliage.resource.discovery.RuleBasedDiscovery.ParametrizedModelDiscovery;
@@ -27,7 +25,6 @@ import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
@@ -49,7 +46,6 @@ public final class Dirt {
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx, Map<String, String> params) {
             BetterFoliage.blockTypes.dirt.add(ctx.blockState);
             ctx.addReplacement(StandardDirtKey.INSTANCE);
-            Layers.extendLayers(ctx.blockState.getBlock());
         }
     }
 
@@ -65,7 +61,7 @@ public final class Dirt {
         }
     }
 
-    public static final class DirtRenderData implements SpecialRenderData {
+    public static final class DirtRenderData {
         public final SpecialRenderModel connectedGrassModel;
         public final Integer algaeIdx;
         public final Integer reedIdx;
@@ -76,13 +72,6 @@ public final class Dirt {
             this.reedIdx = reedIdx;
         }
 
-        @Override
-        public boolean canRenderInLayer(ChunkSectionLayer layer) {
-            if (connectedGrassModel != null && layer == Layers.connectedDirt) {
-                return true;
-            }
-            return (algaeIdx != null || reedIdx != null) && layer == Layers.tufts;
-        }
     }
 
     public static final class StandardDirtModel extends HalfBaked.HalfBakedSpecialWrapper {
@@ -110,7 +99,7 @@ public final class Dirt {
 
             SpecialRenderModel connectedGrassModel = null;
             if (isConnectedGrass) {
-                net.minecraft.client.renderer.block.model.BlockStateModel model = Misc.getBlockModel(stateUp);
+                net.minecraft.client.renderer.block.dispatch.BlockStateModel model = Misc.getBlockModel(stateUp);
                 if (model instanceof SpecialRenderModel) {
                     SpecialRenderModel grassModel = ((SpecialRenderModel) model).resolve(random);
                     if (!(grassModel instanceof Grass.StandardGrassModel)
@@ -132,18 +121,18 @@ public final class Dirt {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
+        public void render(RenderCtxBase ctx, Object data) {
             if (data instanceof DirtRenderData) {
                 DirtRenderData renderData = (DirtRenderData) data;
                 if (renderData.connectedGrassModel != null) {
                     ctx.renderMasquerade(Geometry.offset(Direction.UP), () ->
-                            renderData.connectedGrassModel.renderLayer(ctx, ctx.state(Direction.UP), layer)
+                            renderData.connectedGrassModel.render(ctx, ctx.state(Direction.UP))
                     );
                 } else {
-                    super.renderLayer(ctx, data, layer);
+                    super.render(ctx, data);
                 }
 
-                if (layer == Layers.tufts) {
+                {
                     if (renderData.algaeIdx != null) {
                         ctx.vertexLighter = vanillaTuftLighting;
                         int algaeIndex = renderData.algaeIdx;
@@ -160,7 +149,7 @@ public final class Dirt {
                     }
                 }
             } else {
-                super.renderLayer(ctx, data, layer);
+                super.render(ctx, data);
             }
         }
 

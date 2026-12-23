@@ -2,16 +2,16 @@ package mods.betterfoliage.resource.discovery;
 
 import com.google.common.base.Joiner;
 import mods.betterfoliage.util.Misc;
-import net.minecraft.client.renderer.block.model.BlockModel;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.SingleVariant;
-import net.minecraft.client.renderer.block.model.TextureSlots;
-import net.minecraft.client.renderer.block.model.Variant;
-import net.minecraft.client.renderer.block.model.multipart.MultiPartModel;
+import net.minecraft.client.resources.model.cuboid.CuboidModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.client.resources.model.sprite.TextureSlots;
+import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.renderer.block.dispatch.multipart.MultiPartModel;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
-import net.minecraft.client.resources.model.WeightedVariants;
+import net.minecraft.client.renderer.block.dispatch.WeightedVariants;
 import mods.betterfoliage.mixin.ModelBakeryAccessor;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.Identifier;
@@ -58,7 +58,7 @@ public final class ModelDiscovery {
         while (current != null && guard++ < 64) {
             result.add(current);
             UnbakedModel model = getModel(bakery, current);
-            current = model instanceof BlockModel blockModel ? blockModel.parent() : null;
+            current = model instanceof CuboidModel blockModel ? blockModel.parent() : null;
         }
         return result;
     }
@@ -157,7 +157,7 @@ public final class ModelDiscovery {
         @Override
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx) {
             UnbakedModel model = ctx.getUnbaked();
-            if (model instanceof BlockModel) {
+            if (model instanceof CuboidModel) {
                 Class<?> matchClass = getMatchClasses().matchingClass(ctx.blockState.getBlock());
                 if (matchClass == null) {
                     return;
@@ -186,7 +186,7 @@ public final class ModelDiscovery {
                             : TextureSlots.EMPTY;
                     for (String textureName : match.textureNames) {
                         var material = slots.getMaterial(textureName);
-                        Identifier tex = material != null ? material.texture() : MissingTextureAtlasSprite.getLocation();
+                        Identifier tex = material != null ? material.sprite() : MissingTextureAtlasSprite.getLocation();
                         texDebug.add(textureName + "=" + tex);
                         if (tex.equals(MissingTextureAtlasSprite.getLocation())) {
                             allValid = false;

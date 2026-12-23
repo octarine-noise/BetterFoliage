@@ -4,7 +4,7 @@ plugins {
 }
 
 base {
-    archivesName = "BetterFoliageNeoForge-${minecraft_version}"
+    archivesName = "BetterFoliageNeoForge-${minecraft_label}"
 }
 
 configurations {
@@ -42,14 +42,13 @@ neoForge {
     if (at.exists()) {
         accessTransformers.from(at.absolutePath)
     }
-    parchment {
-        minecraftVersion = parchment_minecraft
-        mappingsVersion = parchment_version
-    }
     runs {
         client {
             client()
             ideName = "NeoForge Client (${project.path})"
+            if (project.findProperty('quickPlay')) {
+                programArguments.addAll('--quickPlaySingleplayer', project.findProperty('quickPlay').toString())
+            }
         }
     }
 

@@ -10,12 +10,10 @@ import mods.betterfoliage.integration.ShadersModIntegration;
 import mods.betterfoliage.model.HalfBaked;
 import mods.betterfoliage.model.HalfBaked.HalfBakedQuad;
 import mods.betterfoliage.model.Quads;
-import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderData;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.model.SpriteSets.SpriteSetDelegate;
 import mods.betterfoliage.model.TuftMeshes;
 import mods.betterfoliage.render.lighting.VanillaVertexLighter.LightingPreferredFace;
-import mods.betterfoliage.render.pipeline.Layers;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
 import mods.betterfoliage.resource.discovery.BakingLifecycle;
 import mods.betterfoliage.resource.discovery.RuleBasedDiscovery.ParametrizedModelDiscovery;
@@ -25,7 +23,6 @@ import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import org.apache.logging.log4j.Level;
@@ -67,7 +64,6 @@ public final class Grass {
             boolean noConnect = Objects.equals(params.get("no-connect"), "true");
             ctx.addReplacement(new StandardGrassKey(texture, tint, color, noConnect));
             BetterFoliage.blockTypes.grass.add(ctx.blockState);
-            Layers.extendLayers(ctx.blockState.getBlock());
         }
     }
 
@@ -120,7 +116,7 @@ public final class Grass {
         }
     }
 
-    public static final class GrassRenderData implements SpecialRenderData {
+    public static final class GrassRenderData {
         public final boolean isSnowed;
         public final Integer connectedGrassIdx;
         public final Integer tuftIdx;
@@ -131,13 +127,6 @@ public final class Grass {
             this.tuftIdx = tuftIdx;
         }
 
-        @Override
-        public boolean canRenderInLayer(ChunkSectionLayer layer) {
-            if (connectedGrassIdx != null && layer == Layers.connectedGrass) {
-                return true;
-            }
-            return tuftIdx != null && layer == Layers.tufts;
-        }
     }
 
     public static final class StandardGrassModel extends HalfBaked.HalfBakedSpecialWrapper {
@@ -185,20 +174,20 @@ public final class Grass {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
+        public void render(RenderCtxBase ctx, Object data) {
             if (data instanceof GrassRenderData) {
                 GrassRenderData renderData = (GrassRenderData) data;
                 if (renderData.connectedGrassIdx != null) {
-                    if (layer == Layers.connectedGrass) {
+                    {
                         List<HalfBakedQuad>[] meshes = renderData.isSnowed
                                 ? snowFullBlockMeshes.get()
                                 : fullBlock.get();
                         ctx.renderQuads(meshes[renderData.connectedGrassIdx]);
                     }
                 } else {
-                    super.renderLayer(ctx, data, layer);
+                    super.render(ctx, data);
                 }
-                if (renderData.tuftIdx != null && layer == Layers.tufts) {
+                if (renderData.tuftIdx != null) {
                     ctx.vertexLighter = tuftLighting;
                     List<HalfBakedQuad>[] tuftMeshes = renderData.isSnowed ? tuftSnowed.get() : tuftNormal.get();
                     int tuftIndex = renderData.tuftIdx;
@@ -207,7 +196,7 @@ public final class Grass {
                     );
                 }
             } else {
-                super.renderLayer(ctx, data, layer);
+                super.render(ctx, data);
             }
         }
 

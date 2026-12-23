@@ -6,13 +6,13 @@ import mods.betterfoliage.util.Caching;
 import mods.betterfoliage.util.Misc;
 import mods.betterfoliage.util.Resources;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.SimpleModelWrapper;
-import net.minecraft.client.renderer.block.model.Variant;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.resources.model.SimpleModelWrapper;
+import net.minecraft.client.renderer.block.dispatch.Variant;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.renderer.block.dispatch.ModelState;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.client.resources.model.UnbakedModel;
 import mods.betterfoliage.mixin.ModelBakeryAccessor;
@@ -216,15 +216,15 @@ public final class BakingLifecycle {
             this.unbaked = unbaked;
         }
 
-        public BlockModelPart getBakedPart() {
-            if (unbaked instanceof net.minecraft.client.renderer.block.model.SingleVariant.Unbaked single) {
+        public BlockStateModelPart getBakedPart() {
+            if (unbaked instanceof net.minecraft.client.renderer.block.dispatch.SingleVariant.Unbaked single) {
                 return single.variant().bake(baker);
             }
             return SimpleModelWrapper.bake(baker, location, transform);
         }
 
         public BlockStateModel getBaked() {
-            return unbaked != null ? unbaked.bake(baker) : new net.minecraft.client.renderer.block.model.SingleVariant(getBakedPart());
+            return unbaked != null ? unbaked.bake(baker) : new net.minecraft.client.renderer.block.dispatch.SingleVariant(getBakedPart());
         }
 
         public ModelBakingContext copy(
@@ -342,17 +342,17 @@ public final class BakingLifecycle {
         }
 
         public static Identifier locationOf(BlockStateModel.Unbaked unbaked) {
-            if (unbaked instanceof net.minecraft.client.renderer.block.model.SingleVariant.Unbaked single) {
+            if (unbaked instanceof net.minecraft.client.renderer.block.dispatch.SingleVariant.Unbaked single) {
                 return single.variant().modelLocation();
             }
             return Identifier.fromNamespaceAndPath("betterfoliage", "unknown");
         }
 
         public static ModelState transformOf(BlockStateModel.Unbaked unbaked) {
-            if (unbaked instanceof net.minecraft.client.renderer.block.model.SingleVariant.Unbaked single) {
+            if (unbaked instanceof net.minecraft.client.renderer.block.dispatch.SingleVariant.Unbaked single) {
                 return single.variant().modelState().asModelState();
             }
-            return net.minecraft.client.renderer.block.model.Variant.SimpleModelState.DEFAULT.asModelState();
+            return net.minecraft.client.renderer.block.dispatch.Variant.SimpleModelState.DEFAULT.asModelState();
         }
     }
 }

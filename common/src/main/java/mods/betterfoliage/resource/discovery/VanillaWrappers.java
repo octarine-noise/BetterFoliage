@@ -4,11 +4,11 @@ import mods.betterfoliage.BetterFoliageMod;
 import mods.betterfoliage.model.HalfBaked.HalfBakedPartWrapper;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.model.SpecialRenderModels.WeightedModelWrapper;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
-import net.minecraft.client.renderer.block.model.SingleVariant;
-import net.minecraft.client.renderer.block.model.Variant;
-import net.minecraft.client.resources.model.WeightedVariants;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.SingleVariant;
+import net.minecraft.client.renderer.block.dispatch.Variant;
+import net.minecraft.client.renderer.block.dispatch.WeightedVariants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.random.Weighted;
 import org.apache.logging.log4j.Level;
@@ -58,7 +58,7 @@ public final class VanillaWrappers {
                 if (baked instanceof SpecialRenderModel special) {
                     bakedModels.add(new WeightedModelWrapper.WeightedModel(special, entry.weight));
                 } else {
-                    BlockModelPart part = variantCtx.getBakedPart();
+                    BlockStateModelPart part = variantCtx.getBakedPart();
                     bakedModels.add(new WeightedModelWrapper.WeightedModel(new HalfBakedPartWrapper(part), entry.weight));
                 }
             }

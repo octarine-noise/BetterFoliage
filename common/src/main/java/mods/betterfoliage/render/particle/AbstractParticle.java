@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
-import net.minecraft.client.renderer.state.QuadParticleRenderState;
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.ARGB;
@@ -84,7 +84,7 @@ public abstract class AbstractParticle extends SingleQuadParticle {
         float angle = Mth.lerp(tickDelta, prevAngle, currentAngle);
         Quaternionf rotation = new Quaternionf(camera.rotation());
         rotation.mul(Axis.ZP.rotation(angle));
-        int lightmapCoord = getLightColor(tickDelta);
+        int lightmapCoord = getLightCoords(tickDelta);
         int color = ARGB.colorFromFloat(alpha, rCol, gCol, bCol);
         var cameraPos = camera.position();
         state.add(

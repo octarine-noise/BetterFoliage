@@ -3,10 +3,9 @@
   "minVersion": "0.8",
   "package": "mods.betterfoliage.fabric.mixin",
   "plugin": "mods.betterfoliage.MixinConnector",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [],
   "client": [
-    "MixinIndigoTerrainRenderContext",
     "MixinModelManagerDiscovery"
   ],
   "server": [],

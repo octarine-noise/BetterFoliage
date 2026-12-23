@@ -121,7 +121,7 @@ public final class Misc {
                 + "], HSB[" + avgColor.hue + "," + avgColor.saturation + "," + avgColor.brightness + "]");
     }
 
-    public static net.minecraft.client.renderer.block.model.BlockStateModel getBlockModel(BlockState state) {
-        return Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
+    public static net.minecraft.client.renderer.block.dispatch.BlockStateModel getBlockModel(BlockState state) {
+        return Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
     }
 }

@@ -9,12 +9,10 @@ import mods.betterfoliage.config.MiscDefaults;
 import mods.betterfoliage.model.HalfBaked;
 import mods.betterfoliage.model.HalfBaked.HalfBakedQuad;
 import mods.betterfoliage.model.Quads;
-import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderData;
 import mods.betterfoliage.model.SpecialRenderModels.SpecialRenderModel;
 import mods.betterfoliage.model.SpriteSets.SpriteSetDelegate;
 import mods.betterfoliage.model.TuftMeshes;
 import mods.betterfoliage.render.lighting.VanillaVertexLighter.LightingPreferredFace;
-import mods.betterfoliage.render.pipeline.Layers;
 import mods.betterfoliage.render.pipeline.RenderCtxBase;
 import mods.betterfoliage.resource.discovery.BakingLifecycle;
 import mods.betterfoliage.resource.discovery.RuleBasedDiscovery.ParametrizedModelDiscovery;
@@ -23,7 +21,6 @@ import mods.betterfoliage.util.Collections;
 import mods.betterfoliage.util.Geometry;
 import mods.betterfoliage.util.Random;
 import mods.betterfoliage.util.Sprites;
-import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 
@@ -46,7 +43,6 @@ public final class Sand {
         @Override
         public void processModel(BakingLifecycle.ModelDiscoveryContext ctx, Map<String, String> params) {
             ctx.addReplacement(StandardSandKey.INSTANCE);
-            Layers.extendLayers(ctx.blockState.getBlock());
         }
     }
 
@@ -62,7 +58,7 @@ public final class Sand {
         }
     }
 
-    public static final class SandRenderData implements SpecialRenderData {
+    public static final class SandRenderData {
         public final Integer[] crustIdx;
         public final Integer[] tuftIdx;
 
@@ -71,17 +67,6 @@ public final class Sand {
             this.tuftIdx = tuftIdx;
         }
 
-        @Override
-        public boolean canRenderInLayer(ChunkSectionLayer layer) {
-            boolean hasCoral = false;
-            for (int i = 0; i < 6; i++) {
-                if (crustIdx[i] != null || tuftIdx[i] != null) {
-                    hasCoral = true;
-                    break;
-                }
-            }
-            return hasCoral && layer == Layers.coral;
-        }
     }
 
     public static final class StandardSandModel extends HalfBaked.HalfBakedSpecialWrapper {
@@ -131,9 +116,9 @@ public final class Sand {
         }
 
         @Override
-        public void renderLayer(RenderCtxBase ctx, Object data, ChunkSectionLayer layer) {
-            super.renderLayer(ctx, data, layer);
-            if (data instanceof SandRenderData && layer == Layers.coral) {
+        public void render(RenderCtxBase ctx, Object data) {
+            super.render(ctx, data);
+            if (data instanceof SandRenderData) {
                 SandRenderData renderData = (SandRenderData) data;
                 for (int face = 0; face < 6; face++) {
                     ctx.vertexLighter = coralLighting[face];

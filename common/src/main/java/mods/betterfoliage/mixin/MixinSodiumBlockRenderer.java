@@ -6,7 +6,7 @@ import net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockRend
 import net.caffeinemc.mods.sodium.client.render.chunk.terrain.material.Material;
 import net.caffeinemc.mods.sodium.client.render.model.AbstractBlockRenderContext;
 import net.caffeinemc.mods.sodium.client.render.model.MutableQuadViewImpl;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MixinSodiumBlockRenderer extends AbstractBlockRenderContext implements SodiumBlockRendererExt {
 
     @Shadow @Final private Vector3f posOffset;
+    @Shadow @Final private boolean cutoutLeaves;
 
     @Shadow
     private void bufferQuad(MutableQuadViewImpl quad, float[] brightness, Material material) {
@@ -29,7 +30,7 @@ public abstract class MixinSodiumBlockRenderer extends AbstractBlockRenderContex
 
     @Inject(method = "renderModel", at = @At("HEAD"), cancellable = true)
     private void betterfoliage$onRenderModel(BlockStateModel model, BlockState state, BlockPos pos, BlockPos origin, CallbackInfo ci) {
-        if (SodiumIntegration.renderModel(this, level, model, state, pos, origin)) {
+        if (SodiumIntegration.renderModel(this, level, model, state, pos, origin, cutoutLeaves)) {
             ci.cancel();
         }
     }
@@ -47,6 +48,5 @@ public abstract class MixinSodiumBlockRenderer extends AbstractBlockRenderContex
     @Override
     public void betterfoliage$setPosOffset(float x, float y, float z) {
         posOffset.set(x, y, z);
-        allowDowngrade = false;
     }
 }

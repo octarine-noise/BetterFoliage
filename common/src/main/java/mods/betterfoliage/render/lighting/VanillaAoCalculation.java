@@ -1,12 +1,11 @@
 package mods.betterfoliage.render.lighting;
 
 import mods.betterfoliage.chunk.BlockContext;
-import mods.betterfoliage.mixin.ModelBlockRendererAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 
 import java.util.Objects;
 
@@ -69,7 +68,7 @@ public final class VanillaAoCalculation {
         public BlockPos blockPos;
         public BlockPos lightPos;
 
-        private final LightProbe probe = new LightProbe(ModelBlockRendererAccessor.betterfoliage$getCache().get());
+        private final LightProbe probe = new LightProbe();
 
         public final boolean[] isValid = new boolean[6];
         public final LightingData[] aoData = new LightingData[24];
@@ -234,24 +233,19 @@ public final class VanillaAoCalculation {
         }
 
         public class LightProbe {
-            public final ModelBlockRenderer.Cache cache;
             public BlockState state;
             public final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-            public LightProbe(ModelBlockRenderer.Cache cache) {
-                this.cache = cache;
-            }
-
             public int getPackedLight() {
-                return cache.getLightColor(state, world, pos);
+                return LevelRenderer.getLightCoords(LevelRenderer.BrightnessGetter.DEFAULT, world, state, pos);
             }
 
             public float getColorMultiplier() {
-                return cache.getShadeBrightness(state, world, pos);
+                return state.getShadeBrightness(world, pos);
             }
 
             public boolean isNonTransparent() {
-                return state.getLightBlock() > 0;
+                return state.getLightDampening() > 0;
             }
 
             public LightProbe writeTo(LightingData data) {
