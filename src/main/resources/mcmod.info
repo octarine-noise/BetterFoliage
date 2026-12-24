@@ -1,8 +1,11 @@
 [{
   "modid": "BetterFoliage",
   "name": "Better Foliage",
-  "version": "$version",
-  "mcversion": "$mcversion",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
   "description": "Leafier leaves and grassier grass",
-  "authorList" : ["octarine-noise (code)", "Meringue (textures)"]
+  "url": "https://www.curseforge.com/minecraft/mc-mods/better-foliage",
+  "authorList": ["Astryxion", "octarine-noise"],
+  "credits": "Meringue, octarine-noise",
+  "logoFile": "logo.png"
 }]
