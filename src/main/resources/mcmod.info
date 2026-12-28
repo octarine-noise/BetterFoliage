@@ -1,8 +1,10 @@
 [{
   "modid": "betterfoliage",
   "name": "Better Foliage",
-  "version": "$version",
+  "version": "1.12-2.4.0",
   "mcversion": "$mcversion",
   "description": "Leafier leaves and grassier grass",
-  "authorList" : ["octarine-noise (code)", "Meringue (textures)"]
+  "url": "https://www.curseforge.com/minecraft/mc-mods/better-foliage",
+  "authorList": ["Astryxion"],
+  "credits": "octarine-noise (Original Author and Code), Meringue (Textures), fonnymunkey (specific improvements to Better Foliage adapted from their mod RLFoliage)"
 }]

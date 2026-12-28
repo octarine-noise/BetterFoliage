@@ -1,5 +1,4 @@
 apply plugin: "net.minecraftforge.gradle.forge"
-apply plugin: 'kotlin'
 
 archivesBaseName = jarName
 
@@ -13,21 +12,15 @@ buildscript {
     }
     dependencies {
         classpath "net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT"
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
 
 repositories {
     mavenCentral()
     jcenter()
-    maven {
-        name = "shadowfacts"
-        url = "https://maven.shadowfacts.net/"
-    }
 }
 
 dependencies {
-    compile "net.shadowfacts:Forgelin:$forgelin_version"
 }
 
 minecraft {
@@ -56,7 +49,7 @@ jar {
 task sourcesJar(type: Jar, dependsOn: classes) {
     classifier = 'sources'
     manifest manifestCfg
-    from(sourceSets.main.kotlin)
+    from(sourceSets.main.java)
     from(sourceSets.main.resources) { exclude 'mcmod.info' }
     from(sourceSets.main.resources) { include 'mcmod.info' expand 'version':version, 'mcversion':minecraft.version }
 }
